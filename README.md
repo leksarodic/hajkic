@@ -17,7 +17,7 @@ Hajkić combines the public trail register of the **Mountaineering Association o
 - interactive elevation profile linked to the map
 - “Gde sam?” location lookup with nearest trails, distance and bearing
 - experimental **AR pogled** using the rear camera, GPS and phone compass
-- configurable raster tile layers, including a Serbian OSM layer where Kosovo and Metohija are shown as part of Serbia
+- single topographic OpenTopoMap base layer, with a country outline and label that show Kosovo and Metohija as part of Serbia
 - reusable, polite PSS importer with caching, pagination, duplicate detection, GPX parsing and validation
 - static build for GitHub Pages
 - `llms.txt`, Dataset/TouristTrip JSON-LD, sitemap, robots.txt and generated OG images
@@ -90,7 +90,7 @@ Official PSS values (`distance.official_km`, `elevation.official_gain_m`, …) a
 ## Sources and attribution
 
 - Trail data: [Planinarski savez Srbije](https://pss.rs/planinarski-objekti-i-tereni/tereni/?tip=planinarski-putevi)
-- Base maps: [OpenStreetMap Srbija](https://openstreetmap.rs/), [OpenTopoMap](https://opentopomap.org), [OpenStreetMap](https://www.openstreetmap.org/copyright)
+- Base map: [OpenTopoMap](https://opentopomap.org) (data © OpenStreetMap contributors)
 - Country outline: Natural Earth 1:50m via `@cublya/world-atlas` (public-domain data, UN-style view with Kosovo dissolved into Serbia)
 - Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT)
 - Fonts: Instrument Serif, Inter Tight and IBM Plex Mono (SIL Open Font License)

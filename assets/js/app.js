@@ -131,7 +131,6 @@ async function bootMap() {
     }
 
     state.map.setIndex(state.index);
-    state.map.renderLayerOptions(document.getElementById('layer-options'));
     setupMapControls();
 
     loadCountryBorder()
@@ -669,30 +668,8 @@ function setupMapControls() {
     document.getElementById('map-locate')?.addEventListener('click', locateMe);
     document.getElementById('locate-nearby')?.addEventListener('click', locateMe);
 
-    document.querySelectorAll('#basemap-switch [data-basemap]').forEach((button) => {
-        button.addEventListener('click', () => setBasemap(button.dataset.basemap));
-    });
-    document.getElementById('layer-options')?.addEventListener('change', (event) => {
-        const input = event.target.closest('input[name="basemap"]');
-        if (input) setBasemap(input.value);
-    });
     document.getElementById('nearby-close')?.addEventListener('click', () => {
         if (elements.nearbyPanel) elements.nearbyPanel.hidden = true;
-    });
-
-    const layersButton = document.getElementById('map-layers');
-    const layerPanel = document.getElementById('layer-panel');
-    layersButton?.addEventListener('click', () => {
-        const open = layerPanel.hidden;
-        layerPanel.hidden = !open;
-        layersButton.setAttribute('aria-expanded', String(open));
-    });
-
-    document.addEventListener('click', (event) => {
-        if (!layerPanel || layerPanel.hidden) return;
-        if (layerPanel.contains(event.target) || layersButton?.contains(event.target)) return;
-        layerPanel.hidden = true;
-        layersButton?.setAttribute('aria-expanded', 'false');
     });
 
     document.getElementById('legend-toggle')?.addEventListener('click', () => {
@@ -705,19 +682,6 @@ function setupMapControls() {
             const collapsed = legend.classList.toggle('is-collapsed');
             document.getElementById('legend-toggle')?.setAttribute('aria-expanded', String(!collapsed));
         }
-    });
-}
-
-function setBasemap(providerId) {
-    if (!providerId) return;
-    state.map?.setProvider(providerId);
-    document.querySelectorAll('#basemap-switch [data-basemap]').forEach((button) => {
-        const active = button.dataset.basemap === providerId;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', String(active));
-    });
-    document.querySelectorAll('#layer-options input[name="basemap"]').forEach((input) => {
-        input.checked = input.value === providerId;
     });
 }
 
@@ -877,12 +841,6 @@ function setupKeyboard() {
         }
 
         if (event.key === 'Escape') {
-            const layerPanel = document.getElementById('layer-panel');
-            if (layerPanel && !layerPanel.hidden) {
-                layerPanel.hidden = true;
-                document.getElementById('map-layers')?.setAttribute('aria-expanded', 'false');
-                return;
-            }
             if (elements.filterPanel && !elements.filterPanel.hidden) {
                 closeFilters();
                 return;

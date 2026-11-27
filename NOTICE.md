@@ -17,7 +17,6 @@ The font files are vendored under `assets/fonts/` for offline/self-hosted use. T
 
 - OpenStreetMap data © OpenStreetMap contributors, ODbL.
 - OpenTopoMap tiles © OpenTopoMap, CC-BY-SA; data © OpenStreetMap contributors.
-- OpenStreetMap Srbija demo tile layer © OpenStreetMap Srbija; data © OpenStreetMap contributors. The default layer shows Kosovo and Metohija as part of Serbia. For production traffic, self-host or use a provider with suitable terms.
 - Country outline: Natural Earth 1:50m via `@cublya/world-atlas`; Natural Earth data is public domain. The UN-style view dissolves Kosovo into Serbia.
 
 ## Trail data

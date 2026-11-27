@@ -16,18 +16,6 @@ $initialDifficulties = (array) ($initial['difficulty'] ?? []);
 $trailCount = (int) ($counts['trails'] ?? 0);
 $gpxCount = (int) ($counts['with_gpx'] ?? 0);
 $elevationCount = (int) ($counts['with_elevation'] ?? 0);
-$providers = (array) config('map.providers');
-$switchProviders = array_values(array_filter($providers, static fn ($provider) => in_array($provider['id'] ?? '', ['osm-srbija', 'topo'], true)));
-if ($switchProviders === []) {
-    $switchProviders = array_slice($providers, 0, 2);
-}
-$defaultProvider = 'osm-srbija';
-foreach ($providers as $provider) {
-    if (!empty($provider['default'])) {
-        $defaultProvider = (string) $provider['id'];
-        break;
-    }
-}
 ?>
 <main class="map-shell" id="main" data-page="map">
     <aside class="explorer" id="explorer" aria-label="Pretraga i lista staza">
@@ -231,16 +219,6 @@ foreach ($providers as $provider) {
     <section class="map-stage" aria-label="Interaktivna mapa planinarskih staza">
         <div id="map" class="map" role="application" aria-label="Mapa staza Srbije"></div>
 
-        <div class="basemap-switch" id="basemap-switch" role="group" aria-label="Izbor podloge mape">
-            <?php foreach ($switchProviders as $provider): ?>
-                <button type="button" data-basemap="<?= h((string) $provider['id']) ?>"
-                        class="<?= $provider['id'] === $defaultProvider ? 'is-active' : '' ?>"
-                        aria-pressed="<?= $provider['id'] === $defaultProvider ? 'true' : 'false' ?>">
-                    <?= h($provider['id'] === 'topo' ? 'Topo' : 'Ulična') ?>
-                </button>
-            <?php endforeach; ?>
-        </div>
-
         <div class="mobile-search">
             <form role="search" class="mobile-search__form" id="mobile-search-form">
                 <label class="sr-only" for="trail-search-mobile">Pretraga staza</label>
@@ -266,18 +244,11 @@ foreach ($providers as $provider) {
             </div>
             <div class="map-controls__group">
                 <button type="button" class="map-control" id="map-locate" aria-label="Prikaži moju lokaciju" title="Moja lokacija"><?= hajkic_icon('locate') ?></button>
-                <button type="button" class="map-control" id="map-layers" aria-label="Izaberi podlogu mape" title="Podloga mape" aria-expanded="false" aria-controls="layer-panel"><?= hajkic_icon('layers') ?></button>
             </div>
             <div class="map-controls__group">
                 <button type="button" class="map-control" id="map-reset" aria-label="Vrati početni pregled" title="Početni pregled"><?= hajkic_icon('reset') ?></button>
                 <button type="button" class="map-control" id="map-clear" aria-label="Ukloni selekciju" title="Ukloni selekciju" hidden><?= hajkic_icon('close') ?></button>
             </div>
-        </div>
-
-        <div class="layer-panel" id="layer-panel" hidden aria-label="Podloga mape">
-            <h2>Podloga mape</h2>
-            <div id="layer-options"></div>
-            <p class="layer-panel__note">OpenStreetMap i OpenTopoMap su javni servisi. Za veći saobraćaj postavite sopstveni tile provajder.</p>
         </div>
 
         <div class="map-legend" id="map-legend">

@@ -74,8 +74,8 @@ $lastImport = $indexMeta['last_import'] ?? null;
                     konfiguraciju i uz poštovanje uslova izvora.
                 </p>
                 <p>
-                    Podloge karata su OpenStreetMap Srbija, OpenTopoMap i OpenStreetMap, sa atribucijom na mapi. Podrazumevana
-                    podloga prikazuje Kosovo i Metohiju u sastavu Srbije. Hajkić ne koristi plaćene tile servise niti API ključeve.
+                    Podloga karte je OpenTopoMap, sa atribucijom na mapi. Hajkić preko nje crta granicu i oznaku koje prikazuju
+                    Kosovo i Metohiju u sastavu Srbije. Hajkić ne koristi plaćene tile servise niti API ključeve.
                     Za ozbiljan saobraćaj preporučuje se sopstveni tile provajder ili keširanje.
                 </p>
             </section>

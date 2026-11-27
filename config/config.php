@@ -79,21 +79,10 @@ return [
         'country_labels' => [
             ['name' => 'Kosovo i Metohija', 'center' => [42.66, 21.12], 'min_zoom' => 6.5],
         ],
-        // Tile providers are configuration, not code. The Serbian OSM demo
-        // layer is the default because it renders Kosovo and Metohija as part
-        // of Serbia, in line with the Serbian constitutional view. For serious
-        // traffic, self-host this layer (see docs/DEPLOY.md) or switch the
-        // default below.
+        // One topographic provider only. The provider abstraction remains in
+        // the map code and configuration so a self-hosted provider can be
+        // added later without touching the UI.
         'providers' => [
-            [
-                'id'          => 'osm-srbija',
-                'name'        => 'Ulična — Srbija',
-                'url'         => 'https://tiles.openstreetmap.rs/lat/{z}/{x}/{y}.png',
-                'attribution' => 'Karta: <a href="https://openstreetmap.rs/">OpenStreetMap Srbija</a>, podaci &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> saradnici',
-                'max_zoom'    => 18,
-                'default'     => true,
-                'note'        => 'Demo tile server OpenStreetMap Srbije. Za produkciju preporučuje se sopstveni server.',
-            ],
             [
                 'id'          => 'topo',
                 'name'        => 'Topografska',
@@ -101,15 +90,7 @@ return [
                 'attribution' => 'Karta: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>), podaci &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                 'max_zoom'    => 17,
                 'subdomains'  => 'abc',
-                'default'     => false,
-            ],
-            [
-                'id'          => 'osm',
-                'name'        => 'Ulična — svet',
-                'url'         => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                'attribution' => '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> saradnici',
-                'max_zoom'    => 19,
-                'default'     => false,
+                'default'     => true,
             ],
         ],
     ],

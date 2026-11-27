@@ -520,22 +520,6 @@ export class TrailMap {
         this.map.attributionControl?.setPrefix('');
     }
 
-    renderLayerOptions(container) {
-        if (!container) return;
-        const providers = this.config.providers || [];
-        container.innerHTML = providers.map((provider) => `
-            <label class="layer-option">
-                <input type="radio" name="basemap" value="${escapeHtml(provider.id)}" ${provider.id === this.currentProvider ? 'checked' : ''}>
-                <span>${escapeHtml(provider.name)}</span>
-                <small>${escapeHtml(provider.note ? 'demo' : provider.id === 'topo' ? 'reljef' : 'ulice')}</small>
-            </label>
-        `).join('');
-        container.addEventListener('change', (event) => {
-            const input = event.target.closest('input[name="basemap"]');
-            if (input) this.setProvider(input.value);
-        });
-    }
-
     locate() {
         if (!navigator.geolocation) {
             showToast('Vaš pregledač ne podržava lokaciju.');

@@ -5,7 +5,7 @@
 1. **PSS register + individual pages** — primary source for names, codes, regions, mountains, difficulty, official distance/duration/elevation, descriptions, clubs, markings and GPX URLs.
 2. **GPX files linked by PSS** — source of route geometry and calculated distance/ascent/descent.
 3. **Natural Earth / world-atlas** — country outline only.
-4. **OpenStreetMap Serbia / OpenTopoMap** — basemap tiles only.
+4. **OpenTopoMap** — basemap tiles only. The country outline and label are Hajkić overlays.
 
 Nothing is invented. If a field is absent on the PSS page it is stored as `null` and hidden or explicitly marked “nije dostupno” in the UI.
 
