@@ -90,6 +90,13 @@ $counts = (array) ($indexMeta['counts'] ?? []);
             <div class="find-minimap" id="find-map">
                 <p class="find-empty">Karta se crta kada dobijemo lokaciju.</p>
             </div>
+            <div class="find-map-legend">
+                <span><i class="find-legend-line"></i> staza</span>
+                <span><i class="find-legend-user"></i> vi</span>
+                <span><i class="find-legend-poi"></i> toponim</span>
+                <button type="button" class="find-map-reset" id="find-poi-clear" hidden>Moja lokacija</button>
+            </div>
+            <div class="find-poi-detail" id="find-poi-detail" hidden></div>
         </section>
 
         <section class="find-card find-card--safety" aria-labelledby="find-safety-title">

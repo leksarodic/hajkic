@@ -18,6 +18,8 @@ const state = {
     heading: null,
     compassBound: false,
     cached: false,
+    nearbyPois: [],
+    selectedPoiIndex: null,
 };
 
 const el = {
@@ -76,6 +78,11 @@ function bindActions() {
     $('#find-cache-now')?.addEventListener('click', () => cacheForOffline(true));
     el.compassButton?.addEventListener('click', requestCompass);
     el.copy?.addEventListener('click', copyCoordinates);
+    $('#find-poi-clear')?.addEventListener('click', () => clearPoiSelection());
+    el.map?.addEventListener('click', (event) => {
+        const circle = event.target.closest('[data-poi-index]');
+        if (circle) selectPoi(Number(circle.dataset.poiIndex));
+    });
 
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
         bindCompass();
@@ -261,26 +268,74 @@ function updateNearbyPois() {
             distance,
             bearing: bearingDegrees(latitude, longitude, lat, lng),
             osmUrl: feature.properties?.osm_url,
+            lat,
+            lng,
         });
     }
     nearby.sort((a, b) => a.distance - b.distance);
+    state.nearbyPois = nearby.slice(0, 8);
 
     if (!nearby.length) {
         el.pois.innerHTML = '<li class="find-empty">Nema toponima u krugu od 5 km.</li>';
         return;
     }
 
-    el.pois.innerHTML = nearby.slice(0, 8).map((item) => {
+    el.pois.innerHTML = state.nearbyPois.map((item, index) => {
         const category = labels.get(item.category);
         return `<li>
-            <span class="find-poi-dot" style="background:${escapeHtml(category?.color || '#526050')}"></span>
-            <span class="find-poi-body">
-                <strong>${escapeHtml(item.name || category?.label || 'Toponim')}</strong>
-                <small>${escapeHtml(category?.label || item.category)}${item.ele !== null && item.ele !== undefined ? ' · ' + formatNumber(item.ele, 0) + ' m' : ''}</small>
-            </span>
-            <span class="find-poi-distance">${escapeHtml(formatShortDistance(item.distance) || '')} · ${Math.round(item.bearing)}°</span>
+            <button type="button" class="find-poi-item ${index === state.selectedPoiIndex ? 'is-selected' : ''}" data-poi-index="${index}">
+                <span class="find-poi-dot" style="background:${escapeHtml(category?.color || '#526050')}"></span>
+                <span class="find-poi-body">
+                    <strong>${escapeHtml(item.name || category?.label || 'Toponim')}</strong>
+                    <small>${escapeHtml(category?.label || item.category)}${item.ele !== null && item.ele !== undefined ? ' · ' + formatNumber(item.ele, 0) + ' m' : ''}</small>
+                </span>
+                <span class="find-poi-distance">${escapeHtml(formatShortDistance(item.distance) || '')} · ${Math.round(item.bearing)}°</span>
+            </button>
         </li>`;
     }).join('');
+
+    el.pois.querySelectorAll('[data-poi-index]').forEach((button) => {
+        button.addEventListener('click', () => selectPoi(Number(button.dataset.poiIndex)));
+    });
+}
+
+function selectPoi(index) {
+    if (!Number.isInteger(index) || !state.nearbyPois[index]) return;
+    state.selectedPoiIndex = index;
+    const item = state.nearbyPois[index];
+    document.querySelectorAll('#find-pois [data-poi-index]').forEach((button) => {
+        button.classList.toggle('is-selected', Number(button.dataset.poiIndex) === index);
+    });
+    renderPoiDetail(item);
+    drawMiniMap();
+    document.querySelector('.find-card--map')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function clearPoiSelection() {
+    state.selectedPoiIndex = null;
+    if (el.map) el.map.dataset.selected = '';
+    const detail = $('#find-poi-detail');
+    if (detail) detail.hidden = true;
+    const reset = $('#find-poi-clear');
+    if (reset) reset.hidden = true;
+    document.querySelectorAll('#find-pois [data-poi-index]').forEach((button) => button.classList.remove('is-selected'));
+    drawMiniMap();
+}
+
+function renderPoiDetail(item) {
+    const detail = $('#find-poi-detail');
+    const reset = $('#find-poi-clear');
+    if (!detail) return;
+    const category = (state.poiIndex?.categories || []).find((entry) => entry.key === item.category);
+    detail.innerHTML = `
+        <strong>${escapeHtml(item.name || category?.label || 'Toponim')}</strong>
+        <span>${escapeHtml(category?.label || item.category)}</span>
+        <p>${formatCoordinate(item.lat)}, ${formatCoordinate(item.lng)}</p>
+        <p>${escapeHtml(formatShortDistance(item.distance) || '')} · ${Math.round(item.bearing)}° od vas${item.ele !== null && item.ele !== undefined ? ' · ' + formatNumber(item.ele, 0) + ' m' : ''}</p>
+        ${item.osmUrl ? `<a href="${escapeHtml(item.osmUrl)}" target="_blank" rel="noopener">Prikaži na OpenStreetMap</a>` : ''}
+    `;
+    detail.hidden = false;
+    if (reset) reset.hidden = false;
 }
 
 function pointToSegment(lat, lng, a, b) {
@@ -313,26 +368,46 @@ function drawMiniMap() {
         x: 20 + ((lng - (longitude - span)) / (span * 2)) * (width - 40),
         y: 20 + (((latitude + span) - lat) / (span * 2)) * (height - 40),
     });
+    const inLocal = (lat, lng, margin = 1.08) =>
+        Math.abs(lat - latitude) <= span * margin && Math.abs(lng - longitude) <= span * margin;
 
     const parts = [];
+    const grid = [];
+    for (let i = 0; i <= 5; i++) {
+        const x = 20 + (i / 5) * (width - 40);
+        const y = 20 + (i / 5) * (height - 40);
+        grid.push(`<line class="find-map__grid" x1="${x}" y1="20" x2="${x}" y2="${height - 20}"/>`);
+        grid.push(`<line class="find-map__grid" x1="20" y1="${y}" x2="${width - 20}" y2="${y}"/>`);
+    }
+
     if (state.overview?.features?.length) {
         for (const feature of state.overview.features) {
             const lines = feature.geometry?.coordinates || [];
             for (const line of lines) {
-                const path = line.map((coord, index) => {
-                    const p = project(coord[1], coord[0]);
-                    return `${index === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-                }).join(' ');
-                if (path) parts.push(`<path class="find-map__trail" d="${path}"/>`);
+                let path = [];
+                const flush = () => {
+                    if (path.length >= 2) {
+                        parts.push(`<path class="find-map__trail find-map__trail--other" d="${path.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}"/>`);
+                    }
+                    path = [];
+                };
+                for (const coordinate of line) {
+                    if (!inLocal(coordinate[1], coordinate[0])) {
+                        flush();
+                        continue;
+                    }
+                    path.push(project(coordinate[1], coordinate[0]));
+                }
+                flush();
             }
         }
     }
+
     if (state.pois?.features?.length) {
         const categories = new Map((state.poiIndex?.categories || []).map((item) => [item.key, item]));
         for (const feature of state.pois.features) {
             const [lng, lat] = feature.geometry?.coordinates || [];
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-            if (Math.abs(lat - latitude) > span || Math.abs(lng - longitude) > span) continue;
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inLocal(lat, lng)) continue;
             const p = project(lat, lng);
             const color = categories.get(feature.properties?.category)?.color || '#526050';
             parts.push(`<circle class="find-map__poi" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${escapeHtml(color)}"/>`);
@@ -340,9 +415,17 @@ function drawMiniMap() {
     }
 
     const p = project(latitude, longitude);
+    const selected = state.selectedPoiIndex !== null ? state.nearbyPois[state.selectedPoiIndex] : null;
+    if (selected) {
+        const target = project(selected.lat, selected.lng);
+        parts.push(`<line class="find-map__target-line" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${target.x.toFixed(1)}" y2="${target.y.toFixed(1)}"/>`);
+        parts.push(`<circle class="find-map__target" cx="${target.x.toFixed(1)}" cy="${target.y.toFixed(1)}" r="8"><title>${escapeHtml(selected.name || 'Toponim')}</title></circle>`);
+    }
+
     el.map.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Šematska karta okoline bez mrežne podloge">
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Šematska karta okoline sa lokalnim stazama, vašom pozicijom i toponimima">
             <rect width="${width}" height="${height}" fill="transparent"/>
+            <g>${grid.join('')}</g>
             ${parts.join('')}
             <circle class="find-map__user-ring" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13"/>
             <circle class="find-map__user" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5"/>
@@ -351,6 +434,22 @@ function drawMiniMap() {
             <text class="find-map__scale" x="20" y="${height - 10}">≈ 5 km</text>
         </svg>
     `;
+
+    // Clickable toponym dots on the schematic map. Only dots that are also in
+    // the nearby list get an index, so the click can never select the wrong POI.
+    el.map.querySelectorAll('.find-map__poi').forEach((circle) => {
+        const cx = Number(circle.getAttribute('cx'));
+        const cy = Number(circle.getAttribute('cy'));
+        const match = state.nearbyPois.findIndex((item) => {
+            const projected = project(item.lat, item.lng);
+            return Math.abs(projected.x - cx) < 0.2 && Math.abs(projected.y - cy) < 0.2;
+        });
+        if (match >= 0) {
+            circle.dataset.poiIndex = String(match);
+            circle.setAttribute('role', 'button');
+            circle.setAttribute('tabindex', '0');
+        }
+    });
 }
 
 function updateCompass() {
