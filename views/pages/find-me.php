@@ -80,7 +80,10 @@ $counts = (array) ($indexMeta['counts'] ?? []);
         </section>
 
         <section class="find-card find-card--pois" aria-labelledby="find-pois-title">
-            <div class="find-card__head"><h2 id="find-pois-title">Toponimi u blizini</h2></div>
+            <div class="find-card__head">
+                <h2 id="find-pois-title">Toponimi u blizini</h2>
+                <button type="button" class="find-clear-selection" id="find-poi-clear-top" hidden>Poništi izbor</button>
+            </div>
             <ul class="find-pois" id="find-pois">
                 <li class="find-empty">Uključite lokaciju da bismo prikazali crkve, izvore, vodu, vidikovce i druge tačke.</li>
             </ul>
@@ -89,7 +92,7 @@ $counts = (array) ($indexMeta['counts'] ?? []);
         <section class="find-card find-card--map" aria-labelledby="find-map-title">
             <div class="find-card__head">
                 <h2 id="find-map-title">Karta okoline</h2>
-                <span class="find-hint">topo podloga</span>
+                <span class="find-hint">interaktivna topo karta</span>
             </div>
             <div class="find-minimap-wrap">
                 <div class="find-minimap find-minimap--leaflet" id="find-map">
@@ -101,7 +104,8 @@ $counts = (array) ($indexMeta['counts'] ?? []);
                 <span><i class="find-legend-line"></i> staza</span>
                 <span><i class="find-legend-user"></i> vi</span>
                 <span><i class="find-legend-poi"></i> toponim</span>
-                <button type="button" class="find-map-reset" id="find-poi-clear" hidden>Moja lokacija</button>
+                <a class="find-map-open" id="find-map-open" href="<?= h(url('/')) ?>" hidden>Otvori veliku kartu</a>
+                <button type="button" class="find-map-reset" id="find-poi-clear" hidden>Prikaži moju lokaciju</button>
             </div>
             <div class="find-poi-detail" id="find-poi-detail" hidden></div>
         </section>

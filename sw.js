@@ -1,5 +1,6 @@
 /* Hajkić offline shell. Served from the application root. */
-const VERSION = 'hajkic-v1';
+/* Bump VERSION whenever cached shell files change, so old JS/CSS is discarded. */
+const VERSION = 'hajkic-v2';
 const SCOPE = self.registration.scope;
 
 const CORE = [
@@ -79,10 +80,25 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Local assets and data: fast cache, refreshed in the background.
+    // Local assets and data.
     if (url.pathname.includes('/data/') || url.pathname.includes('/assets/')) {
+        const isCode = /\.(?:js|css)$/.test(url.pathname);
         event.respondWith((async () => {
             const cache = await caches.open(VERSION);
+
+            // Scripts and styles: network first so a deployment is picked up on
+            // the next load; cached copies still make the offline page work.
+            if (isCode) {
+                try {
+                    const response = await fetch(request);
+                    if (response.ok) cache.put(request, response.clone());
+                    return response;
+                } catch {
+                    return (await cache.match(request)) || Response.error();
+                }
+            }
+
+            // Data, fonts and images: fast cache, refreshed in the background.
             const cached = await cache.match(request);
             const network = fetch(request).then((response) => {
                 if (response.ok) cache.put(request, response.clone());

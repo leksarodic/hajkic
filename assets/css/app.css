@@ -2952,6 +2952,19 @@ body.ar-open { overflow: hidden; }
 .find-legend-line { width: 18px; height: 0; border-top: 2px solid var(--forest-600); }
 .find-legend-user { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--accent); }
 .find-legend-poi { width: 7px; height: 7px; border-radius: 50%; background: #8a6b3f; border: 1px solid #fff; }
+.find-clear-selection {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--forest-600);
+    font-size: 9.5px;
+    cursor: pointer;
+}
+.find-clear-selection:hover { background: var(--forest-050); }
+.find-map-open { color: var(--forest-600); text-decoration: underline; text-underline-offset: 2px; }
+.find-map-open:hover { color: var(--forest-700); }
 .find-map-reset {
     margin-left: auto;
     padding: 3px 7px;
@@ -2968,8 +2981,26 @@ body.ar-open { overflow: hidden; }
     border-radius: 10px;
     background: var(--surface);
 }
+.find-poi-detail__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.find-poi-detail__head > div { min-width: 0; }
 .find-poi-detail strong { display: block; font-size: 13px; }
-.find-poi-detail > span { display: block; margin-bottom: 5px; font-size: 10px; color: var(--ink-faint); }
+.find-poi-detail__head span { display: block; margin-bottom: 5px; font-size: 10px; color: var(--ink-faint); }
+.find-poi-detail__close {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+.find-poi-detail__close:hover { background: var(--forest-050); color: var(--forest-700); }
 .find-poi-detail p { margin: 3px 0; font-size: 10.5px; color: var(--ink-soft); }
 .find-poi-detail a { color: var(--forest-600); font-size: 10.5px; }
 .find-pois li { padding: 0; border-bottom: 0; }

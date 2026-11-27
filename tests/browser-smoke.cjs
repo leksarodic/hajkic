@@ -103,10 +103,21 @@ async function main() {
         // Find me page.
         const findPage = await context.newPage();
         await findPage.goto(`${BASE}/pronadji-me`, { waitUntil: 'domcontentloaded' });
-        await findPage.waitForTimeout(1500);
+        await findPage.waitForSelector('#find-map.leaflet-container', { timeout: 20000 });
+        await findPage.waitForSelector('#find-map .leaflet-tile-loaded', { timeout: 20000 });
         assert.ok((await findPage.locator('#find-lat').innerText()).includes(','), 'find-me page should show the GPS latitude');
         assert.ok(await findPage.locator('#find-nearest .find-nearest__title').count() === 1, 'find-me should find a nearest trail');
-        assert.ok(await findPage.locator('#find-map svg').count() === 1, 'find-me should draw the offline schematic map');
+        assert.ok(await findPage.locator('#find-map .leaflet-tile-loaded').count() > 0, 'find-me should show the real topo tile map');
+
+        // Nearby toponyms: select, then unselect from the card header.
+        await findPage.locator('#find-pois [data-poi-index]').first().click();
+        await findPage.waitForTimeout(400);
+        assert.equal(await findPage.locator('#find-poi-detail').isHidden(), false, 'selected toponym should show details');
+        assert.equal(await findPage.locator('#find-poi-clear-top').isHidden(), false, 'selection should expose an unselect control');
+        await findPage.click('#find-poi-clear-top');
+        await findPage.waitForTimeout(200);
+        assert.equal(await findPage.locator('#find-poi-detail').isHidden(), true, 'unselect should hide toponym details');
+        assert.equal(await findPage.locator('#find-poi-clear-top').isHidden(), true, 'unselect should hide the unselect control');
         await findPage.close();
 
         // Server-rendered trail page.

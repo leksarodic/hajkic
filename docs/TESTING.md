@@ -115,6 +115,9 @@ Verify `/`, `/staze`, `/o-projektu`, `/staza/{slug}/`, `/staza/{slug}`, `/?trail
    trail, nearest POIs and the local topo map with trail lines and toponym dots. Turn the phone
    to test the compass; on a laptop the compass should show an information message.
    Click a nearby toponym to highlight it, show its details and draw the target line.
+   Unselect it with **Poništi izbor**, the detail-panel ×, by tapping the same item again,
+   by tapping empty map space, or with Escape. The map should be a real, pannable and
+   zoomable OpenTopoMap tile map, not the old schematic image.
    Use **Kopiraj poruku za GSS** and check the copied text contains decimal + DMS coordinates,
    accuracy, nearest trail/toponym, time and map links.
 2. **Offline find-me**: open the page once online, wait for “Sačuvano za offline”, then enable

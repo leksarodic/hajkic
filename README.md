@@ -94,6 +94,7 @@ Official PSS values (`distance.official_km`, `elevation.official_gain_m`, …) a
 
 - **Shared PHP hosting:** upload the repository (or a release), point the document root at it, make `storage/` writable, set `APP_BASE_URL` if needed. See [docs/DEPLOY.md](docs/DEPLOY.md), [docs/REPORT.md](docs/REPORT.md) and [docs/SEO.md](docs/SEO.md).
 - **GitHub Pages:** `php scripts/build-static.php --out=_site` prerenders every page; the included workflow deploys it. See [docs/DEPLOY.md](docs/DEPLOY.md#github-pages).
+- When cached shell files (`assets/js`, `assets/css`, `sw.js`) change, bump `VERSION` in `sw.js` so installed service workers discard the old cache. Scripts and styles are also network-first when online.
 
 ## Sources and attribution
 

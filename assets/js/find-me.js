@@ -54,6 +54,9 @@ const el = {
     cacheCount: $('#find-cache-count'),
     copy: $('#find-copy'),
     copyGss: $('#find-copy-gss'),
+    clearTop: $('#find-poi-clear-top'),
+    mapOpen: $('#find-map-open'),
+    detail: $('#find-poi-detail'),
 };
 
 boot().catch((error) => {
@@ -91,9 +94,12 @@ function bindActions() {
     el.copy?.addEventListener('click', copyCoordinates);
     el.copyGss?.addEventListener('click', copyGssMessage);
     $('#find-poi-clear')?.addEventListener('click', () => clearPoiSelection());
-    el.map?.addEventListener('click', (event) => {
-        const circle = event.target.closest('[data-poi-index]');
-        if (circle) selectPoi(Number(circle.dataset.poiIndex));
+    el.clearTop?.addEventListener('click', () => clearPoiSelection());
+    el.detail?.addEventListener('click', (event) => {
+        if (event.target.closest('[data-poi-clear]')) clearPoiSelection();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && state.selectedPoiIndex !== null) clearPoiSelection();
     });
 
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
@@ -250,6 +256,11 @@ function updateNearestTrail() {
     const start = trail?.start_point;
     const startDistance = Array.isArray(start) ? haversine(latitude, longitude, start[1], start[0]) : null;
 
+    if (el.mapOpen) {
+        el.mapOpen.href = mapUrl(best.slug);
+        el.mapOpen.hidden = false;
+    }
+
     el.nearest.innerHTML = `
         <div class="find-nearest__title">${escapeHtml(trail?.name || best.name || best.slug)}</div>
         <p class="find-nearest__meta">${escapeHtml(trail?.mountain || '')}${trail?.region ? ' · ' + escapeHtml(trail.region) : ''}</p>
@@ -321,6 +332,10 @@ function updateNearbyPois() {
 
 function selectPoi(index) {
     if (!Number.isInteger(index) || !state.nearbyPois[index]) return;
+    if (state.selectedPoiIndex === index) {
+        clearPoiSelection();
+        return;
+    }
     state.selectedPoiIndex = index;
     const item = state.nearbyPois[index];
     document.querySelectorAll('#find-pois [data-poi-index]').forEach((button) => {
@@ -339,8 +354,9 @@ function selectPoi(index) {
 function clearPoiSelection() {
     state.selectedPoiIndex = null;
     if (el.map) el.map.dataset.selected = '';
-    const detail = $('#find-poi-detail');
-    if (detail) detail.hidden = true;
+    if (el.detail) el.detail.hidden = true;
+    if (el.detail) el.detail.innerHTML = '';
+    if (el.clearTop) el.clearTop.hidden = true;
     const reset = $('#find-poi-clear');
     if (reset) reset.hidden = true;
     document.querySelectorAll('#find-pois [data-poi-index]').forEach((button) => button.classList.remove('is-selected'));
@@ -356,14 +372,20 @@ function renderPoiDetail(item) {
     if (!detail) return;
     const category = (state.poiIndex?.categories || []).find((entry) => entry.key === item.category);
     detail.innerHTML = `
-        <strong>${escapeHtml(item.name || category?.label || 'Toponim')}</strong>
-        <span>${escapeHtml(category?.label || item.category)}</span>
+        <div class="find-poi-detail__head">
+            <div>
+                <strong>${escapeHtml(item.name || category?.label || 'Toponim')}</strong>
+                <span>${escapeHtml(category?.label || item.category)}</span>
+            </div>
+            <button type="button" class="find-poi-detail__close" data-poi-clear aria-label="Poništi izbor">×</button>
+        </div>
         <p>${formatCoordinate(item.lat)}, ${formatCoordinate(item.lng)}</p>
         <p>${escapeHtml(formatShortDistance(item.distance) || '')} · ${Math.round(item.bearing)}° od vas${item.ele !== null && item.ele !== undefined ? ' · ' + formatNumber(item.ele, 0) + ' m' : ''}</p>
         ${item.osmUrl ? `<a href="${escapeHtml(item.osmUrl)}" target="_blank" rel="noopener">Prikaži na OpenStreetMap</a>` : ''}
     `;
     detail.hidden = false;
     if (reset) reset.hidden = false;
+    if (el.clearTop) el.clearTop.hidden = false;
 }
 
 function pointToSegment(lat, lng, a, b) {
@@ -394,10 +416,14 @@ function initMiniMap() {
     }
     el.map.innerHTML = '';
     state.miniMap = L.map(el.map, {
-        zoomControl: false,
+        zoomControl: true,
         attributionControl: true,
         scrollWheelZoom: false,
         preferCanvas: false,
+    });
+    state.miniMap.zoomControl.setPosition('topright');
+    state.miniMap.on('click', () => {
+        if (state.selectedPoiIndex !== null) clearPoiSelection();
     });
     const providers = window.HAJKIC?.map?.providers || [];
     const provider = providers.find((item) => item.id === 'topo') || providers[0];
@@ -477,6 +503,7 @@ function drawMiniMap() {
         const color = categories.get(item.category)?.color || '#526050';
         const marker = L.circleMarker([item.lat, item.lng], {
             radius: 5.5, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 1,
+            bubblingMouseEvents: false,
         }).addTo(state.miniPois);
         marker.bindTooltip(escapeHtml(item.name || categories.get(item.category)?.label || 'Toponim'), {
             className: 'hajkic-tooltip', direction: 'top', offset: [0, -6], opacity: 1,
