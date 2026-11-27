@@ -191,6 +191,28 @@ if ($path === '/o-projektu') {
     exit;
 }
 
+if ($path === '/pronadji-me' || $path === '/pronadji-me/') {
+    $renderPage([
+        'view'            => 'find-me',
+        'page'            => 'find-me',
+        'useMap'          => false,
+        'useApp'          => false,
+        'extraScripts'    => ['assets/js/find-me.js'],
+        'bodyClass'       => 'find-page-body',
+        'pageTitle'       => 'Pronađi me — lokacija, najbliža staza i toponimi',
+        'metaDescription' => 'Prikaži svoju GPS lokaciju, nadmorsku visinu, kompas, najbližu planinarsku stazu i toponime. Stranica radi i offline kada je sačuvate na telefonu.',
+        'canonicalPath'   => '/pronadji-me',
+        'indexMeta'       => $indexMeta,
+        'initial'         => [],
+        'selectedTrail'   => null,
+        'structuredData'  => null,
+        'ogImage'         => hajkic_og_image(),
+        'ogType'          => 'website',
+    ]);
+    if ($renderOnly) { return; }
+    exit;
+}
+
 if (str_starts_with($path, '/staza/')) {
     $slug = hajkic_slugify(basename($path), 90);
     $trail = $slug !== '' ? $repo->load($slug) : null;

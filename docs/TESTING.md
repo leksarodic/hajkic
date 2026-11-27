@@ -107,3 +107,19 @@ php -S 127.0.0.1:8100 -t _site
 ```
 
 Verify `/`, `/staze`, `/o-projektu`, `/staza/{slug}/`, `/staza/{slug}`, `/?trail={slug}`, `/sitemap.xml`, `/llms.txt`, `/404.html` and an OG image.
+
+
+## Tracking, find-me and toponyms
+
+1. **Pronađi me**: open `/pronadji-me`, allow location. Check coordinates, accuracy, nearest
+   trail, nearest POIs and the schematic local map. Turn the phone to test the compass.
+2. **Offline find-me**: open the page once online, wait for “Sačuvano za offline”, then enable
+   airplane mode and reload. The page, trail index, overview and POIs should load from cache;
+   GPS still works. Tile maps are not cached.
+3. **Tracking**: on the map press the record button → “Počni snimanje”; walk or simulate
+   movement, then check time, distance, speed, ascent/descent, accuracy and GPX. Stop and try
+   the GPX download.
+4. **Toponyms**: zoom to level 10+, select a trail, open the pin button. Check category
+   toggles, clustering, popups and OSM attribution. At low zoom points are intentionally hidden.
+5. **Mobile overflow**: at 320–414 px open the bottom sheet, filters and detail panel and confirm
+   `document.documentElement.scrollWidth === innerWidth`.

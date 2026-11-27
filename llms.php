@@ -27,6 +27,7 @@ echo "\n";
 echo "## Start here\n\n";
 echo "- [Interactive map](" . hajkic_absolute_url('/') . ")\n";
 echo "- [Trail catalogue](" . hajkic_absolute_url('/staze') . ")\n";
+echo "- [Pronađi me — offline location page](" . hajkic_absolute_url('/pronadji-me') . ")\n";
 echo "- [About the data, official vs calculated values, disclaimer](" . hajkic_absolute_url('/o-projektu') . ")\n";
 echo "- [XML sitemap](" . hajkic_absolute_url('/sitemap.xml') . ")\n";
 echo "\n";
@@ -38,6 +39,8 @@ echo "- [Dataset metadata (JSON)](" . hajkic_absolute_url('/data/dataset.json') 
 echo "- Individual trail documents: " . hajkic_absolute_url('/data/trails/{slug}.json') . "\n";
 echo "- Detailed geometry: " . hajkic_absolute_url('/data/geojson/{slug}.geojson') . "\n";
 echo "- Country outline used by the map: " . hajkic_absolute_url('/data/geo/serbia.geojson') . "\n";
+echo "- OSM toponyms within 700 m of trails (GeoJSON, ODbL): " . hajkic_absolute_url('/data/pois/pois.geojson') . "\n";
+echo "- Toponym category index: " . hajkic_absolute_url('/data/pois/index.json') . "\n";
 echo "\n";
 
 echo "## Example trail pages\n\n";

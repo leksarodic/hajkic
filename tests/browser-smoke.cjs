@@ -60,6 +60,17 @@ async function main() {
         await page.waitForTimeout(1200);
         assert.equal(await page.locator('#nearby-panel').isHidden(), false, 'nearby panel should open after locating');
 
+        // Toponyms and GPS track recorder.
+        await page.waitForTimeout(1800);
+        assert.ok(await page.locator('.poi-marker, .poi-cluster').count() > 0, 'toponyms should render at trail zoom');
+        await page.click('#track-open');
+        await page.click('#tracking-start');
+        await page.waitForTimeout(1800);
+        assert.match(await page.locator('#tracking-time').innerText(), /\d{2}:\d{2}:\d{2}/, 'tracking timer should run');
+        assert.equal(await page.locator('#tracking-coords').innerText().then((text) => text.includes('GPS:')), true, 'tracking should receive GPS');
+        await page.click('#tracking-stop');
+        assert.ok(await page.locator('#tracking-gpx').getAttribute('href'), 'tracking should offer GPX export');
+
         await page.click('[data-action="ar"]');
         await page.waitForTimeout(2200);
         assert.equal(await page.locator('#ar-view').count(), 1, 'AR overlay should open');
@@ -73,6 +84,15 @@ async function main() {
         await page.click('#ar-close');
         await page.waitForTimeout(300);
         assert.equal(await page.locator('#ar-view').count(), 0, 'AR overlay should close and stop the camera');
+
+        // Find me page.
+        const findPage = await context.newPage();
+        await findPage.goto(`${BASE}/pronadji-me`, { waitUntil: 'domcontentloaded' });
+        await findPage.waitForTimeout(1500);
+        assert.ok((await findPage.locator('#find-lat').innerText()).includes(','), 'find-me page should show the GPS latitude');
+        assert.ok(await findPage.locator('#find-nearest .find-nearest__title').count() === 1, 'find-me should find a nearest trail');
+        assert.ok(await findPage.locator('#find-map svg').count() === 1, 'find-me should draw the offline schematic map');
+        await findPage.close();
 
         // Server-rendered trail page.
         const trailPage = await context.newPage();
@@ -95,6 +115,9 @@ async function main() {
         await mobilePage.waitForTimeout(700);
         assert.ok(await mobilePage.evaluate(() => document.querySelector('#map').clientHeight > 500), 'mobile map should have height');
         assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'mobile has no horizontal overflow');
+        await mobilePage.click('#sheet-grab');
+        await mobilePage.waitForTimeout(350);
+        assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'mobile list sheet has no horizontal overflow');
         await mobilePage.click('#mobile-filter-btn');
         await mobilePage.waitForTimeout(250);
         const filterRect = await mobilePage.evaluate(() => {

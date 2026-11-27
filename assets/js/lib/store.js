@@ -75,6 +75,30 @@ export function loadPlaces(options = {}) {
     return cache.get('places');
 }
 
+export function loadPoiIndex(options = {}) {
+    if (!cache.has('poi-index')) {
+        const promise = fetchJson(dataUrl('data/pois/index.json'), options).catch((error) => {
+            if (error.status === 404) return null;
+            cache.delete('poi-index');
+            throw error;
+        });
+        cache.set('poi-index', promise);
+    }
+    return cache.get('poi-index');
+}
+
+export function loadPois(options = {}) {
+    if (!cache.has('pois')) {
+        const promise = fetchJson(dataUrl('data/pois/pois.geojson'), options).catch((error) => {
+            if (error.status === 404) return null;
+            cache.delete('pois');
+            throw error;
+        });
+        cache.set('pois', promise);
+    }
+    return cache.get('pois');
+}
+
 export function loadTrail(slug, options = {}) {
     const key = `trail:${slug}`;
     if (cache.has(key)) return cache.get(key);

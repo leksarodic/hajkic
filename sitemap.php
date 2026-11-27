@@ -22,6 +22,7 @@ $static = [
     '/'           => '1.0',
     '/staze'      => '0.9',
     '/o-projektu' => '0.6',
+    '/pronadji-me' => '0.5',
 ];
 
 foreach ($static as $path => $priority) {

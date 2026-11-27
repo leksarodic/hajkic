@@ -271,6 +271,44 @@ foreach ([
     }
 }
 
+// Toponyms are optional, but validate them when the importer has run.
+$poiIndexPath = $repo->dataDir() . '/pois/index.json';
+$poiGeoPath = $repo->dataDir() . '/pois/pois.geojson';
+if (is_file($poiIndexPath) || is_file($poiGeoPath)) {
+    $poiIndex = hajkic_read_json($poiIndexPath);
+    $poiGeo = hajkic_read_json($poiGeoPath);
+    if ($poiIndex === null || $poiGeo === null) {
+        $error('pois', '-', 'Toponimi nisu kompletni (index/geojson).');
+    } else {
+        $features = (array) ($poiGeo['features'] ?? []);
+        if ((int) ($poiIndex['total'] ?? -1) !== count($features)) {
+            $error('pois_total', '-', 'Broj toponima u indeksu se ne poklapa sa GeoJSON-om.');
+        }
+        $counts = array_fill_keys(array_column((array) ($poiIndex['categories'] ?? []), 'key'), 0);
+        foreach ($features as $feature) {
+            $props = (array) ($feature['properties'] ?? []);
+            $category = (string) ($props['category'] ?? '');
+            if (!array_key_exists($category, $counts)) {
+                $error('pois_category', (string) ($props['name'] ?? '-'), 'Nepoznata kategorija toponima.');
+            } else {
+                $counts[$category]++;
+            }
+            $coords = $feature['geometry']['coordinates'] ?? [];
+            $lon = (float) ($coords[0] ?? 999);
+            $lat = (float) ($coords[1] ?? 999);
+            if ($lon < 18.0 || $lon > 24.0 || $lat < 41.5 || $lat > 46.6) {
+                $warn('pois_coords', (string) ($props['name'] ?? '-'), 'Toponim je van očekivanog opsega Srbije.');
+            }
+        }
+        foreach ((array) ($poiIndex['categories'] ?? []) as $category) {
+            if ((int) ($category['count'] ?? 0) !== (int) ($counts[(string) $category['key']] ?? 0)) {
+                $error('pois_count', (string) $category['key'], 'Broj toponima po kategoriji se ne poklapa.');
+            }
+        }
+        $stats['pois'] = count($features);
+    }
+}
+
 $report = [
     'validated_at' => hajkic_now(),
     'stats' => $stats,
@@ -288,6 +326,7 @@ echo str_repeat('─', 44) . "\n";
 echo sprintf("Staza u indeksu: %d\n", $stats['trails']);
 echo sprintf("GeoJSON fajlova: %d\n", $stats['geojson']);
 echo sprintf("Sa visinskim profilom: %d\n", $stats['with_elevation']);
+if (isset($stats['pois'])) echo sprintf("Toponima: %d\n", $stats['pois']);
 echo sprintf("Grešaka: %d\n", count($errors));
 echo sprintf("Upozorenja: %d\n", count($warnings));
 

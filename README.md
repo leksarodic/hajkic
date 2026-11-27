@@ -15,6 +15,9 @@ Hajkić combines the public trail register of the **Mountaineering Association o
 - search and filters by region, mountain, difficulty, distance, ascent and GPX availability
 - trail detail panel with official PSS values separated from GPX-calculated values
 - interactive elevation profile linked to the map
+- **Pronađi me** offline-capable page with coordinates, altitude, compass, nearest trail and toponyms
+- GPS track recording with distance, time, speed and GPX export
+- OpenStreetMap toponyms along trails (water, springs, churches, peaks, viewpoints, huts and more)
 - “Gde sam?” location lookup with nearest trails, distance and bearing
 - experimental **AR pogled** using the rear camera, GPS and phone compass
 - single topographic OpenTopoMap base layer, with a country outline and label that show Kosovo and Metohija as part of Serbia
@@ -45,6 +48,7 @@ The committed dataset currently contains 420 trails (355 hiking trails, 47 Europ
 ```bash
 php scripts/import-pss.php --full       # first full import
 php scripts/import-pss.php              # incremental refresh
+php scripts/import-osm-pois.php         # OSM toponyms along trails
 php scripts/validate-data.php
 php tests/run.php
 npm run test:js
@@ -73,6 +77,9 @@ data/
   geojson/{slug}.geojson  detailed GPX geometry (2D + elevation array)
   overview.geojson        simplified all-trails overview
   geo/serbia.geojson      country outline (Serbia with Kosovo and Metohija)
+  pois/                   OSM toponyms along trails + category index
+pronadji-me/              offline-ready location page (server route)
+sw.js                     offline cache service worker
 scripts/                  import, validate, static build, render
 tests/                    PHP + JS tests
 docs/                     data, import, deployment, testing, SEO notes
@@ -94,5 +101,6 @@ Official PSS values (`distance.official_km`, `elevation.official_gain_m`, …) a
 - Country outline: Natural Earth 1:50m via `@cublya/world-atlas` (public-domain data, UN-style view with Kosovo dissolved into Serbia)
 - Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT)
 - Fonts: Instrument Serif, Inter Tight and IBM Plex Mono (SIL Open Font License)
+- Toponyms: OpenStreetMap contributors (ODbL); only features within 700 m of a known trail are included
 
 Raw PSS GPX files are **not redistributed by default**. Download links point to the original PSS file. See [docs/DATA.md](docs/DATA.md).

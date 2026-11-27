@@ -13,8 +13,10 @@
 /** @var string|null $ogImage */
 /** @var string $ogType */
 /** @var string $robots */
+/** @var list<string> $extraScripts */
 
 $useApp = $useApp ?? true;
+$extraScripts = $extraScripts ?? [];
 $ogType = $ogType ?? 'website';
 $robots = $robots ?? 'index,follow,max-image-preview:large';
 $ogImageValue = $ogImage ?? hajkic_og_image();
@@ -115,11 +117,12 @@ $clientConfig = [
         <nav class="site-nav" id="site-nav" aria-label="Glavna navigacija">
             <a href="<?= h(url('/')) ?>" class="<?= $page === 'map' ? 'is-active' : '' ?>">Mapa</a>
             <a href="<?= h(url('/staze')) ?>" class="<?= in_array($page, ['catalogue', 'trail'], true) ? 'is-active' : '' ?>">Staze</a>
+            <a href="<?= h(url('/pronadji-me')) ?>" class="<?= $page === 'find-me' ? 'is-active' : '' ?>">Pronađi me</a>
             <a href="<?= h(url('/o-projektu')) ?>" class="<?= $page === 'about' ? 'is-active' : '' ?>">O projektu</a>
         </nav>
 
         <div class="site-header__actions">
-            <button type="button" class="header-search" data-search-trigger aria-label="Pretraži staze">
+            <button type="button" class="header-search" data-search-trigger data-search-href="<?= h(url('/staze')) ?>" aria-label="Pretraži staze">
                 <?= hajkic_icon('search') ?>
                 <span>Pretraga</span>
                 <kbd>⌘ K</kbd>
@@ -151,6 +154,7 @@ $clientConfig = [
                 <h2>Istraži</h2>
                 <a href="<?= h(url('/')) ?>">Mapa staza</a>
                 <a href="<?= h(url('/staze')) ?>">Katalog staza</a>
+                <a href="<?= h(url('/pronadji-me')) ?>">Pronađi me</a>
                 <a href="<?= h(url('/o-projektu')) ?>">O projektu</a>
             </div>
             <div>
@@ -163,7 +167,7 @@ $clientConfig = [
     </div>
     <div class="site-footer__bottom">
         <p>© <?= date('Y') ?> Hajkić. Podaci o stazama: Planinarski savez Srbije. Hajkić nije zvanični proizvod PSS-a.</p>
-        <p>Staze mogu biti izmenjene ili neobeležene. Proverite uslove pre polaska i krećite se na sopstvenu odgovornost.</p>
+        <p>Staze mogu biti izmenjene ili neobeležene. Proverite uslove pre polaska i krećite se na sopstvenu odgovornost. <strong>Hitno: 112 · GSS: 062 46 46 46</strong></p>
     </div>
 </footer>
 <?php endif; ?>
@@ -174,6 +178,13 @@ $clientConfig = [
         const open = nav.classList.toggle('is-open');
         this.setAttribute('aria-expanded', String(open));
     });
+    if (!document.getElementById('trail-search') && !document.getElementById('trail-search-mobile')) {
+        document.querySelectorAll('[data-search-trigger]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                if (button.dataset.searchHref) location.href = button.dataset.searchHref;
+            });
+        });
+    }
 </script>
 
 <?php if ($useMap): ?>
@@ -183,6 +194,16 @@ $clientConfig = [
 <?php if ($useApp): ?>
     <script type="module" src="<?= h(asset('assets/js/app.js')) ?>"></script>
 <?php endif; ?>
+<?php foreach ($extraScripts as $script): ?>
+    <script type="module" src="<?= h(asset($script)) ?>"></script>
+<?php endforeach; ?>
+<script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('<?= h(url('/sw.js')) ?>', { scope: '<?= h(url('/')) ?>' }).catch(function () {});
+        });
+    }
+</script>
 <?php if (isset($structuredData)): ?>
     <script type="application/ld+json"><?= json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endif; ?>

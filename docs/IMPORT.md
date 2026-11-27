@@ -102,3 +102,29 @@ A single broken page or GPX never aborts the whole run. Fatal discovery/network 
 - `storage/logs/import.log` — append-only import log
 
 All of `storage/` is denied by `.htaccess` and must be writable by PHP.
+
+
+## OSM toponyms
+
+`scripts/import-osm-pois.php` imports a focused set of OpenStreetMap toponyms near the trail network:
+
+- drinking water, springs, churches, monasteries
+- peaks, viewpoints
+- mountain huts, shelters, picnic sites, caves, lakes
+
+Only features within 700 m of a known trail geometry are kept (configurable with `--near=`).
+The script queries the public Overpass API one category at a time, caches the raw responses
+for 30 days and writes:
+
+- `data/pois/pois.geojson`
+- `data/pois/index.json`
+
+```bash
+php scripts/import-osm-pois.php
+php scripts/import-osm-pois.php --force
+php scripts/import-osm-pois.php --category=drinking_water --force
+```
+
+The data is © OpenStreetMap contributors under ODbL. Attribution is shown in the map
+toponyms panel and in the “Pronađi me” page. No Overpass query is exposed as a public
+web endpoint.

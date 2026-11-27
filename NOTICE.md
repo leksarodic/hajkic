@@ -18,6 +18,8 @@ The font files are vendored under `assets/fonts/` for offline/self-hosted use. T
 - OpenStreetMap data © OpenStreetMap contributors, ODbL.
 - OpenTopoMap tiles © OpenTopoMap, CC-BY-SA; data © OpenStreetMap contributors.
 - Country outline: Natural Earth 1:50m via `@cublya/world-atlas`; Natural Earth data is public domain. The UN-style view dissolves Kosovo into Serbia.
+- Toponyms: © OpenStreetMap contributors, ODbL 1.0. Selected features within 700 m of trail geometry only.
+- GSS contact information is published for safety; Hajkić is not affiliated with GSS.
 
 ## Trail data
 

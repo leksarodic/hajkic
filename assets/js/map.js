@@ -31,6 +31,10 @@ export class TrailMap {
         this.hoveredSlug = null;
         this.profileMarker = null;
         this.locationLayer = null;
+        this.trackingLayer = null;
+        this.trackingPath = null;
+        this.trackingMarker = null;
+        this.trackingAccuracy = null;
         this.countryLayer = null;
         this.countryLabels = [];
         this.trails = [];
@@ -518,6 +522,75 @@ export class TrailMap {
         }
         this.currentProvider = id;
         this.map.attributionControl?.setPrefix('');
+    }
+
+    setTrackingPosition(lat, lng, accuracy = null) {
+        if (!this.map) return;
+        if (!this.trackingLayer) {
+            this.trackingLayer = L.layerGroup().addTo(this.map);
+        }
+        if (!this.trackingMarker) {
+            this.trackingMarker = L.circleMarker([lat, lng], {
+                radius: 8,
+                color: '#ffffff',
+                weight: 3,
+                fillColor: '#cf5c28',
+                fillOpacity: 1,
+                className: 'tracking-marker',
+            }).addTo(this.trackingLayer);
+            this.trackingMarker.bindTooltip('Vaša snimljena pozicija', {
+                className: 'hajkic-tooltip',
+                direction: 'top',
+                offset: [0, -10],
+                opacity: 1,
+            });
+        } else {
+            this.trackingMarker.setLatLng([lat, lng]);
+        }
+        if (accuracy !== null && Number.isFinite(Number(accuracy))) {
+            if (!this.trackingAccuracy) {
+                this.trackingAccuracy = L.circle([lat, lng], {
+                    radius: Math.min(Number(accuracy), 1500),
+                    color: '#cf5c28',
+                    weight: 1,
+                    opacity: 0.35,
+                    fillColor: '#cf5c28',
+                    fillOpacity: 0.06,
+                    interactive: false,
+                }).addTo(this.trackingLayer);
+            } else {
+                this.trackingAccuracy.setLatLng([lat, lng]).setRadius(Math.min(Number(accuracy), 1500));
+            }
+        }
+    }
+
+    setTrackingPath(points) {
+        if (!this.map || points.length < 2) return;
+        const latlngs = points.map((point) => [point.lat, point.lng]);
+        if (!this.trackingPath) {
+            this.trackingPath = L.polyline(latlngs, {
+                color: '#cf5c28',
+                weight: 4,
+                opacity: 0.95,
+                lineCap: 'round',
+                lineJoin: 'round',
+            }).addTo(this.map);
+        } else {
+            this.trackingPath.setLatLngs(latlngs);
+        }
+    }
+
+    clearTracking() {
+        this.trackingPath?.remove();
+        this.trackingPath = null;
+        this.trackingMarker?.remove();
+        this.trackingMarker = null;
+        this.trackingAccuracy?.remove();
+        this.trackingAccuracy = null;
+        if (this.trackingLayer) {
+            this.trackingLayer.remove();
+            this.trackingLayer = null;
+        }
     }
 
     locate() {

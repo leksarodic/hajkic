@@ -15,6 +15,8 @@ import {
     loadOverview,
     loadTrail,
     loadCountryBorder,
+    loadPoiIndex,
+    loadPois,
     trailPageUrl,
 } from './lib/store.js';
 import {
@@ -27,6 +29,8 @@ import {
 } from './ui.js';
 import { TrailMap } from './map.js';
 import { renderDetail } from './detail.js';
+import { Tracker } from './tracking.js';
+import { PoiLayer } from './poi.js';
 import { bearingDegrees, formatShortDistance, haversine } from './lib/format.js';
 
 const config = window.HAJKIC || {};
@@ -132,6 +136,8 @@ async function bootMap() {
 
     state.map.setIndex(state.index);
     setupMapControls();
+    setupTracking();
+    setupToponyms();
 
     loadCountryBorder()
         .then((border) => {
@@ -660,6 +666,167 @@ async function shareTrail(trail, slug) {
 // Map controls, status, sheet
 // ---------------------------------------------------------------------------
 
+function setupToponyms() {
+    const panel = document.getElementById('poi-panel');
+    const toggle = document.getElementById('poi-toggle');
+    const close = document.getElementById('poi-close');
+    const options = document.getElementById('poi-options');
+    const status = document.getElementById('poi-status');
+    if (!panel || !toggle || !options || !state.map) return;
+
+    state.poiIndex = null;
+    state.poiData = null;
+    state.poiLayer = null;
+    state.poiLoading = null;
+
+    const setOpen = (open) => {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) {
+            const tracking = document.getElementById('tracking-panel');
+            if (tracking) tracking.hidden = true;
+            ensurePois();
+        }
+    };
+
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    close?.addEventListener('click', () => setOpen(false));
+
+    const ensurePois = () => {
+        if (state.poiData) {
+            if (state.poiLayer) state.poiLayer.applyVisibility();
+            return Promise.resolve();
+        }
+        if (state.poiLoading) return state.poiLoading;
+
+        state.poiLoading = Promise.all([loadPoiIndex(), loadPois()])
+            .then(([index, geojson]) => {
+                state.poiIndex = index;
+                state.poiData = geojson;
+                if (!index || !geojson?.features?.length) {
+                    if (status) status.textContent = 'Toponimi još nisu uvezeni za ovaj dataset.';
+                    options.innerHTML = '';
+                    return;
+                }
+                state.poiLayer = new PoiLayer(state.map.map, index, geojson);
+                renderPoiOptions();
+                if (status) {
+                    status.textContent = `Prikaz od zuma ${state.poiLayer.minZoom}. Uključeno ${state.poiLayer.enabled.size} kategorija.`;
+                }
+            })
+            .catch((error) => {
+                console.warn('Toponimi nisu učitani.', error);
+                if (status) status.textContent = 'Toponime nije moguće učitati.';
+            })
+            .finally(() => {
+                state.poiLoading = null;
+            });
+
+        return state.poiLoading;
+    };
+
+    const renderPoiOptions = () => {
+        if (!state.poiIndex) return;
+        const categories = state.poiIndex.categories || [];
+        options.innerHTML = categories.map((category) => `
+            <label class="poi-option">
+                <input type="checkbox" value="${escapeBasic(category.key)}" ${state.poiLayer?.enabled.has(category.key) ? 'checked' : ''}>
+                <span class="poi-option__dot" style="background:${escapeBasic(category.color)}"></span>
+                <span class="poi-option__label">${escapeBasic(category.label)}</span>
+                <small>${category.count}</small>
+            </label>
+        `).join('');
+
+        options.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+            input.addEventListener('change', () => {
+                const enabled = [...options.querySelectorAll('input[type="checkbox"]:checked')].map((item) => item.value);
+                state.poiLayer?.setEnabled(enabled);
+                if (status) {
+                    status.textContent = `Prikaz od zuma ${state.poiLayer?.minZoom || 10}. Uključeno ${enabled.length} kategorija.`;
+                }
+            });
+        });
+    };
+
+    loadPoiIndex()
+        .then((index) => {
+            state.poiIndex = index;
+            if (!index) {
+                if (status) status.textContent = 'Toponimi još nisu uvezeni za ovaj dataset.';
+                return;
+            }
+            if (!state.poiLayer) {
+                options.innerHTML = (index.categories || []).map((category) => `
+                    <label class="poi-option">
+                        <span class="poi-option__dot" style="background:${escapeBasic(category.color)}"></span>
+                        <span class="poi-option__label">${escapeBasic(category.label)}</span>
+                        <small>${category.count}</small>
+                    </label>
+                `).join('');
+            }
+            if (status) status.textContent = `Prikaz od zuma ${index.min_zoom || 10}. Otvorite panel ili zumirajte bliže.`;
+        })
+        .catch(() => {
+            if (status) status.textContent = 'Toponimi trenutno nisu dostupni.';
+        });
+
+    state.map.map.on('zoomend', () => {
+        const minZoom = Number(state.poiIndex?.min_zoom || 10);
+        if (state.map.map.getZoom() >= minZoom && state.poiIndex) ensurePois();
+    });
+}
+
+function setupTracking() {
+    const panel = document.getElementById('tracking-panel');
+    const openButton = document.getElementById('track-open');
+    const closeButton = document.getElementById('tracking-close');
+    if (!panel || !openButton || !state.map) return;
+
+    state.tracker = new Tracker(state.map, {
+        open: openButton,
+        dot: document.getElementById('tracking-dot'),
+        time: document.getElementById('tracking-time'),
+        distance: document.getElementById('tracking-distance'),
+        speed: document.getElementById('tracking-speed'),
+        average: document.getElementById('tracking-average'),
+        ascent: document.getElementById('tracking-ascent'),
+        descent: document.getElementById('tracking-descent'),
+        coords: document.getElementById('tracking-coords'),
+        status: document.getElementById('tracking-status'),
+        start: document.getElementById('tracking-start'),
+        pause: document.getElementById('tracking-pause'),
+        resume: document.getElementById('tracking-resume'),
+        stop: document.getElementById('tracking-stop'),
+        reset: document.getElementById('tracking-reset'),
+        gpx: document.getElementById('tracking-gpx'),
+    });
+
+    const setOpen = (open) => {
+        panel.hidden = !open;
+        openButton.setAttribute('aria-expanded', String(open));
+    };
+
+    const openFromSide = () => {
+        if (panel.hidden) openButton.click();
+        else panel.hidden = false;
+    };
+    document.getElementById('track-open-side')?.addEventListener('click', openFromSide);
+
+    openButton.addEventListener('click', () => {
+        const open = panel.hidden;
+        setOpen(open);
+        if (open) {
+            const poiPanel = document.getElementById('poi-panel');
+            if (poiPanel) poiPanel.hidden = true;
+        }
+    });
+    closeButton?.addEventListener('click', () => setOpen(false));
+
+    if (state.tracker.restore()) {
+        setOpen(true);
+    }
+}
+
 function setupMapControls() {
     document.getElementById('zoom-in')?.addEventListener('click', () => state.map?.zoomIn());
     document.getElementById('zoom-out')?.addEventListener('click', () => state.map?.zoomOut());
@@ -841,6 +1008,18 @@ function setupKeyboard() {
         }
 
         if (event.key === 'Escape') {
+            const poiPanel = document.getElementById('poi-panel');
+            if (poiPanel && !poiPanel.hidden) {
+                poiPanel.hidden = true;
+                document.getElementById('poi-toggle')?.setAttribute('aria-expanded', 'false');
+                return;
+            }
+            const trackingPanel = document.getElementById('tracking-panel');
+            if (trackingPanel && !trackingPanel.hidden) {
+                trackingPanel.hidden = true;
+                document.getElementById('track-open')?.setAttribute('aria-expanded', 'false');
+                return;
+            }
             if (elements.filterPanel && !elements.filterPanel.hidden) {
                 closeFilters();
                 return;

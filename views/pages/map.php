@@ -56,6 +56,10 @@ $elevationCount = (int) ($counts['with_elevation'] ?? 0);
                         <?= hajkic_icon('locate') ?>
                         <span>Gde sam?</span>
                     </button>
+                    <button type="button" class="filter-btn" id="track-open-side" title="Snimanje kretanja">
+                        <?= hajkic_icon('record') ?>
+                        <span>Snimi</span>
+                    </button>
                     <p class="result-count" id="result-count" aria-live="polite">
                         <?= h((string) $trailCount) ?> staza
                     </p>
@@ -100,6 +104,7 @@ $elevationCount = (int) ($counts['with_elevation'] ?? 0);
                     Hajkić nije zvanični PSS proizvod.
                 </p>
                 <p class="explorer__foot-small">Stanje na terenu se menja. Proverite markacije i uslove pre polaska. GPX tačnost nije garantovana.</p>
+                <p class="explorer__emergency"><strong>Hitno:</strong> 112 · <a href="https://www.gss.rs" target="_blank" rel="noopener">GSS</a>: 062 46 46 46</p>
             </div>
         </div>
     </aside>
@@ -244,12 +249,52 @@ $elevationCount = (int) ($counts['with_elevation'] ?? 0);
             </div>
             <div class="map-controls__group">
                 <button type="button" class="map-control" id="map-locate" aria-label="Prikaži moju lokaciju" title="Moja lokacija"><?= hajkic_icon('locate') ?></button>
+                <button type="button" class="map-control" id="poi-toggle" aria-label="Toponimi na mapi" title="Toponimi" aria-expanded="false" aria-controls="poi-panel"><?= hajkic_icon('pin') ?></button>
             </div>
             <div class="map-controls__group">
                 <button type="button" class="map-control" id="map-reset" aria-label="Vrati početni pregled" title="Početni pregled"><?= hajkic_icon('reset') ?></button>
+                <button type="button" class="map-control" id="track-open" aria-label="Snimanje kretanja" title="Snimanje kretanja" aria-expanded="false" aria-controls="tracking-panel"><?= hajkic_icon('record') ?></button>
                 <button type="button" class="map-control" id="map-clear" aria-label="Ukloni selekciju" title="Ukloni selekciju" hidden><?= hajkic_icon('close') ?></button>
             </div>
         </div>
+
+        <section class="poi-panel" id="poi-panel" hidden aria-label="Toponimi na mapi">
+            <div class="poi-panel__head">
+                <h2>Toponimi</h2>
+                <button type="button" class="icon-btn" id="poi-close" aria-label="Zatvori toponime"><?= hajkic_icon('close') ?></button>
+            </div>
+            <p class="poi-panel__intro">Crkve, izvori, voda za piće, vrhovi, vidikovci, domovi i druge oznake uz staze. Prikaz od zuma 10.</p>
+            <div id="poi-options" class="poi-options"></div>
+            <p class="poi-panel__status" id="poi-status">Učitavanje toponima…</p>
+            <p class="poi-panel__source">Izvor: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>
+        </section>
+
+        <section class="tracking-panel" id="tracking-panel" hidden aria-label="Snimanje kretanja">
+            <div class="tracking-panel__head">
+                <span class="tracking-panel__dot" id="tracking-dot" aria-hidden="true"></span>
+                <h2>Snimanje kretanja</h2>
+                <button type="button" class="icon-btn" id="tracking-close" aria-label="Zatvori panel"><?= hajkic_icon('close') ?></button>
+            </div>
+            <div class="tracking-grid">
+                <div><span>Vreme</span><strong id="tracking-time">00:00:00</strong></div>
+                <div><span>Pređeno</span><strong id="tracking-distance">0,00 km</strong></div>
+                <div><span>Trenutna brzina</span><strong id="tracking-speed">0,0 km/h</strong></div>
+                <div><span>Prosečna brzina</span><strong id="tracking-average">0,0 km/h</strong></div>
+                <div><span>Uspon</span><strong id="tracking-ascent">0 m</strong></div>
+                <div><span>Spust</span><strong id="tracking-descent">0 m</strong></div>
+            </div>
+            <p class="tracking-coords" id="tracking-coords">Lokacija još nije primljena.</p>
+            <p class="tracking-status" id="tracking-status" role="status" aria-live="polite"></p>
+            <div class="tracking-actions">
+                <button type="button" class="btn btn--primary btn--small" id="tracking-start">Počni snimanje</button>
+                <button type="button" class="btn btn--ghost btn--small" id="tracking-pause" hidden>Pauza</button>
+                <button type="button" class="btn btn--ghost btn--small" id="tracking-resume" hidden>Nastavi</button>
+                <button type="button" class="btn btn--ghost btn--small" id="tracking-stop" hidden>Zaustavi</button>
+                <button type="button" class="btn btn--ghost btn--small" id="tracking-reset" hidden>Novo</button>
+                <a class="btn btn--ghost btn--small" id="tracking-gpx" hidden>GPX</a>
+            </div>
+            <p class="tracking-note">GPS tačnost varira. Sačuvajte snimak pre nego što zatvorite stranicu.</p>
+        </section>
 
         <div class="map-legend" id="map-legend">
             <button type="button" class="map-legend__toggle" id="legend-toggle" aria-expanded="true" aria-controls="legend-body">

@@ -73,3 +73,23 @@ npm run test:js
 ```
 
 Full detail: `data/import-report.json` and `data/trails/{slug}.json`.
+
+
+## Toponyms (OpenStreetMap)
+
+| Category | Near-trail count |
+|---|---:|
+| Drinking water | 463 |
+| Springs | 352 |
+| Churches | 415 |
+| Monasteries | 4 |
+| Peaks | 1,125 |
+| Viewpoints | 398 |
+| Mountain huts | 55 |
+| Shelters | 239 |
+| Picnic sites | 220 |
+| Caves | 115 |
+| Lakes | 50 |
+| **Total** | **3,436** |
+
+Only OSM features within 700 m of a trail were kept. Source: © OpenStreetMap contributors, ODbL 1.0.

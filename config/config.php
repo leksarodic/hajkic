@@ -95,6 +95,69 @@ return [
         ],
     ],
 
+    'osm' => [
+        'endpoint' => 'https://overpass-api.de/api/interpreter',
+        'bbox' => [42.0, 18.4, 46.3, 23.4],
+        'near_trails_m' => 700,
+        'categories' => [
+            'drinking_water' => [
+                'label' => 'Voda za piće',
+                'color' => '#2f7d9e',
+                'selectors' => ['["amenity"="drinking_water"]'],
+            ],
+            'spring' => [
+                'label' => 'Izvor',
+                'color' => '#3c8c72',
+                'selectors' => ['["natural"="spring"]'],
+            ],
+            'church' => [
+                'label' => 'Crkva',
+                'color' => '#8a6b3f',
+                'selectors' => ['["amenity"="place_of_worship"]["religion"="christian"]'],
+            ],
+            'monastery' => [
+                'label' => 'Manastir',
+                'color' => '#7f5a35',
+                'selectors' => ['["historic"="monastery"]'],
+            ],
+            'peak' => [
+                'label' => 'Vrh',
+                'color' => '#6b5b3e',
+                'selectors' => ['["natural"="peak"]'],
+            ],
+            'viewpoint' => [
+                'label' => 'Vidikovac',
+                'color' => '#bf6530',
+                'selectors' => ['["tourism"="viewpoint"]'],
+            ],
+            'hut' => [
+                'label' => 'Planinarski dom / kuća',
+                'color' => '#1d5a3b',
+                'selectors' => ['["tourism"~"^(alpine_hut|wilderness_hut)$"]'],
+            ],
+            'shelter' => [
+                'label' => 'Sklonište',
+                'color' => '#4f6b55',
+                'selectors' => ['["amenity"="shelter"]'],
+            ],
+            'picnic' => [
+                'label' => 'Mesto za odmor',
+                'color' => '#8a7b3c',
+                'selectors' => ['["tourism"="picnic_site"]'],
+            ],
+            'cave' => [
+                'label' => 'Pećina',
+                'color' => '#5c5b57',
+                'selectors' => ['["natural"="cave_entrance"]'],
+            ],
+            'lake' => [
+                'label' => 'Jezero',
+                'color' => '#3c6f8a',
+                'selectors' => ['["natural"="water"]["water"="lake"]'],
+            ],
+        ],
+    ],
+
     'ui' => [
         'results_chunk' => 36,
         'search_debounce_ms' => 150,

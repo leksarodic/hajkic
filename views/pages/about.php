@@ -98,9 +98,11 @@ $lastImport = $indexMeta['last_import'] ?? null;
                         a uslovi na terenu mogu biti opasni. Svaka odluka o kretanju po planini je odgovornost korisnika.
                         Ne oslanjajte se isključivo na ovu aplikaciju.
                     </p>
-                    <p>
-                        U hitnim situacijama pozovite 112. Gorska služba spasavanja Srbije dostupna je na broju 1985.
-                    </p>
+                    <div class="gss-box">
+                        <h3>Gorska služba spasavanja Srbije (GSS)</h3>
+                        <p>U hitnoj situaciji pozovite <a href="tel:112">112</a>. Dežurna GSS služba je dostupna 24/7 na <a href="tel:+38162464646">062 46 46 46</a>, a informacije na <a href="mailto:info@gss.rs">info@gss.rs</a> i <a href="https://www.gss.rs" target="_blank" rel="noopener">gss.rs</a>.</p>
+                        <p>GSS je nadležna za spasavanje na planinama. Hajkić nije povezan sa GSS-om i ne pruža usluge spasavanja.</p>
+                    </div>
                 </div>
             </section>
 

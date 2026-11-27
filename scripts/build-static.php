@@ -129,12 +129,14 @@ hajkic_ensure_dir($outPath);
 
 echo "Kopiram assets i data…\n";
 copy_tree($root . '/assets', $outPath . '/assets', ['og']);
+copy($root . '/sw.js', $outPath . '/sw.js');
 copy_tree($root . '/data', $outPath . '/data', ['import-report.json', '.import-state.json']);
 
 $routes = [
     '/' => 'index.html',
     '/staze' => 'staze/index.html',
     '/o-projektu' => 'o-projektu/index.html',
+    '/pronadji-me' => 'pronadji-me/index.html',
 ];
 
 echo "Rendam osnovne stranice…\n";

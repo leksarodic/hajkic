@@ -15,6 +15,7 @@ Hajkić is designed so a person (and a search engine or AI assistant) can find a
   - related trails in the same mountain/region
   - Open Graph and Twitter image
   - `TouristTrip` + `BreadcrumbList` JSON-LD
+- `/pronadji-me` — offline-ready location page (GPS, compass, nearest trail, toponyms)
 - `/o-projektu` — methodology, official vs calculated values, attribution, disclaimer
 - `404.html`
 

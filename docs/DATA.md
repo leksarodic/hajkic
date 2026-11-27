@@ -6,6 +6,7 @@
 2. **GPX files linked by PSS** — source of route geometry and calculated distance/ascent/descent.
 3. **Natural Earth / world-atlas** — country outline only.
 4. **OpenTopoMap** — basemap tiles only. The country outline and label are Hajkić overlays.
+5. **OpenStreetMap toponyms** — selected POIs within 700 m of a trail, loaded from `data/pois/` (ODbL).
 
 Nothing is invented. If a field is absent on the PSS page it is stored as `null` and hidden or explicitly marked “nije dostupno” in the UI.
 
@@ -73,3 +74,16 @@ The importer deduplicates by PSS post ID and canonical URL. Repeated PSS codes a
 ## Privacy
 
 No analytics, tracking cookies or advertising. Geolocation and camera are used only after an explicit user action and never sent to a server.
+
+
+## Toponyms (`data/pois/`)
+
+`pois.geojson` is a `FeatureCollection` of points with:
+
+- `category`, `name`, `ele`, `description`
+- `opening_hours`, `fee`, `access`, `website`
+- `osm_type`, `osm_id`, `osm_url`
+- `nearest_trail`, `trail_distance_m`
+
+Only selected categories and features near trails are included. The map clusters them and
+shows them from zoom level 10; the “Pronađi me” page lists the nearest five kilometres.

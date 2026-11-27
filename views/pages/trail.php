@@ -216,6 +216,7 @@ $sections = [
                 <div class="trail-side__card">
                     <h2>Bezbednost</h2>
                     <p>Registar može odstupati od stanja na terenu. GPX tačnost nije garantovana. Krećite se na sopstvenu odgovornost i proverite vreme, markacije i lokalne uslove.</p>
+                    <p><strong>Hitno: 112</strong> · GSS: <a href="tel:+38162464646">062 46 46 46</a></p>
                     <p><a href="<?= h(url('/o-projektu')) ?>">Više o podacima i odricanju odgovornosti</a></p>
                 </div>
             </aside>
