@@ -484,9 +484,10 @@ function updateUrl() {
 
     if (page === 'catalogue') {
         path = `${String(config.base || '/').replace(/\/?$/, '/')}staze`;
+    } else if (state.selectedSlug && config.mapBase) {
+        path = `${String(config.mapBase).replace(/\/?$/, '/')}${encodeURIComponent(state.selectedSlug)}`;
     } else {
         path = config.base || '/';
-        if (state.selectedSlug) params.set('trail', state.selectedSlug);
     }
 
     const query = params.toString();
@@ -640,8 +641,15 @@ function closeDetail(keepSelection = false) {
     }
 }
 
+function mapPageUrl(slug) {
+    if (config.mapBase) {
+        return `${String(config.mapBase).replace(/\/?$/, '/')}${encodeURIComponent(slug)}`;
+    }
+    return `${config.base || '/'}?trail=${encodeURIComponent(slug)}`;
+}
+
 async function copyTrailLink(slug) {
-    const url = new URL(trailPageUrl(slug), window.location.origin).href;
+    const url = new URL(mapPageUrl(slug), window.location.origin).href;
     try {
         await navigator.clipboard.writeText(url);
         showToast('Link staze je kopiran.');
@@ -667,7 +675,7 @@ function fallbackCopy(text) {
 }
 
 async function shareTrail(trail, slug) {
-    const url = new URL(trailPageUrl(slug), window.location.origin).href;
+    const url = new URL(mapPageUrl(slug), window.location.origin).href;
     if (navigator.share) {
         try {
             await navigator.share({

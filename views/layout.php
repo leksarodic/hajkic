@@ -38,6 +38,7 @@ $clientConfig = [
     'map'       => config('map'),
     'ui'        => config('ui'),
     'trailBase' => url('/staza/'),
+    'mapBase'   => url('/mapa/'),
     'dataBase'  => url('/data/'),
     'source'    => [
         'name' => config('source.name'),

@@ -6,6 +6,8 @@ Hajkić is designed so a person (and a search engine or AI assistant) can find a
 
 - `/` — interactive map (client-side, but rich meta and canonical to the trail page when `?trail=` is used)
 - `/staze` — server-rendered catalogue with the first cards plus a complete internal link directory
+- `/mapa/{slug}` — a shareable map view per trail with trail-specific Open Graph title, description and GPX route thumbnail (canonical to the trail page, not added to the sitemap)
+  - Social previews need this path-based URL; static GitHub Pages cannot vary meta tags by `?trail=` query.
 - `/staza/{slug}` — one complete server-rendered page per trail:
   - unique `<title>`, meta description and canonical
   - visible breadcrumbs and one `<h1>`

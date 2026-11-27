@@ -129,3 +129,21 @@ Verify `/`, `/staze`, `/o-projektu`, `/staza/{slug}/`, `/staza/{slug}`, `/?trail
    When a trail is selected, other trail lines and trail markers are hidden; toponyms remain.
 8. **Safari location**: on iPhone, the page attempts the geolocation prompt on load and retries on
    the first tap. If Safari blocks it, use aA → Postavke veb-sajta → Lokacija → Dozvoli.
+
+
+## Sharing previews
+
+Open a per-trail map page such as:
+
+```text
+/mapa/debelo-brdo-pl-kuca-povlenski-kucerak-jablanik/
+```
+
+Check that the HTML contains the trail name in `<title>` and `og:title`, and that
+`og:image` points to `assets/og/{slug}.png` in the static build. The image contains
+the trail title, stats and actual GPX route preview. The “Kopiraj link” and “Podeli”
+actions now use this shareable map URL.
+
+GitHub Pages cannot vary HTML by query string, so old links of the form
+`/?trail=slug` keep the generic preview; the page redirects real visitors to the
+per-trail map URL. Use the new `/mapa/{slug}/` URL for social sharing.

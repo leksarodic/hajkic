@@ -155,6 +155,10 @@ foreach ($trails as $trail) {
         $outPath . '/staza/' . $slug . '/index.html',
         render_route('/staza/' . $slug)
     );
+    write_static(
+        $outPath . '/mapa/' . $slug . '/index.html',
+        render_route('/mapa/' . $slug)
+    );
     $count++;
     if ($count % 50 === 0) {
         echo "  {$count}/" . count($trails) . " staza…\n";

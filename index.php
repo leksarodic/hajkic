@@ -213,6 +213,59 @@ if ($path === '/pronadji-me' || $path === '/pronadji-me/') {
     exit;
 }
 
+if (str_starts_with($path, '/mapa/')) {
+    $slug = hajkic_slugify(basename($path), 90);
+    $trail = $slug !== '' ? $repo->load($slug) : null;
+
+    if ($trail === null) {
+        http_response_code(404);
+        $renderPage([
+            'view'            => 'not-found',
+            'page'            => 'error',
+            'useMap'          => false,
+            'useApp'          => false,
+            'bodyClass'       => 'error-page',
+            'pageTitle'       => 'Staza nije pronađena',
+            'metaDescription' => 'Tražena staza ne postoji u lokalnom katalogu.',
+            'canonicalPath'   => '/staze',
+            'robots'          => 'noindex,follow',
+            'indexMeta'       => $indexMeta,
+            'initial'         => $initialFromRequest(),
+            'selectedTrail'   => null,
+            'ogImage'         => hajkic_og_image(),
+            'ogType'          => 'website',
+        ]);
+        if ($renderOnly) { return; }
+        exit;
+    }
+
+    $description = (string) ($trail['description'] ?? '');
+    $metaDescription = mb_substr(preg_replace('/\s+/u', ' ', $description) ?? $description, 0, 180, 'UTF-8');
+    if ($metaDescription === '') {
+        $metaDescription = 'Planinarska staza ' . $trail['name'] . (!empty($trail['mountain']) ? ' na ' . $trail['mountain'] : '') . ' — mapa, GPX i visinski profil.';
+    }
+    $titleSuffix = !empty($trail['mountain']) && $trail['mountain'] !== $trail['name'] ? ' — ' . $trail['mountain'] : '';
+
+    $renderPage([
+        'view'            => 'map',
+        'page'            => 'map',
+        'useMap'          => true,
+        'bodyClass'       => 'map-page trail-map-page',
+        'pageTitle'       => (string) $trail['name'] . $titleSuffix,
+        'metaDescription' => $metaDescription,
+        'canonicalPath'   => '/staza/' . $slug,
+        'robots'          => 'index,follow,max-image-preview:large',
+        'indexMeta'       => $indexMeta,
+        'initial'         => $initialFromRequest($slug),
+        'selectedTrail'   => $slug,
+        'structuredData'  => null,
+        'ogImage'         => hajkic_og_image($slug),
+        'ogType'          => 'article',
+    ]);
+    if ($renderOnly) { return; }
+    exit;
+}
+
 if (str_starts_with($path, '/staza/')) {
     $slug = hajkic_slugify(basename($path), 90);
     $trail = $slug !== '' ? $repo->load($slug) : null;

@@ -19,7 +19,7 @@ $profileSvg = hajkic_elevation_svg($geojson);
 $gpxUrl = $trail['gpx']['download']['url'] ?? $trail['gpx']['source_url'] ?? null;
 $gpxAvailable = (bool) ($trail['gpx']['available'] ?? false);
 $sourceUrl = $trail['source']['canonical_url'] ?? $trail['source']['url'] ?? '';
-$mapUrl = url('/?trail=' . rawurlencode((string) $trail['slug']));
+$mapUrl = url('/mapa/' . rawurlencode((string) $trail['slug']));
 $updated = hajkic_date_sr($trail['source']['updated_at'] ?? null);
 $checked = hajkic_date_sr($trail['source']['last_checked_at'] ?? null);
 $description = (string) ($trail['description'] ?? '');

@@ -580,6 +580,8 @@ navigator.serviceWorker?.addEventListener('message', (event) => {
 });
 
 function mapUrl(slug) {
+    const base = window.HAJKIC?.mapBase;
+    if (base) return `${String(base).replace(/\/?$/, '/')}${encodeURIComponent(slug)}`;
     return `${window.HAJKIC?.base || '/'}?trail=${encodeURIComponent(slug)}`;
 }
 

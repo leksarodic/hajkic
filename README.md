@@ -12,6 +12,7 @@ Hajkić combines the public trail register of the **Mountaineering Association o
 
 - full-screen interactive Leaflet map of Serbia with trail geometries
 - server-rendered catalogue and **one SEO page per trail** (420 pages)
+- shareable per-trail map pages with trail-specific Open Graph titles and route thumbnails
 - search and filters by region, mountain, difficulty, distance, ascent and GPX availability
 - trail detail panel with official PSS values separated from GPX-calculated values
 - interactive elevation profile linked to the map
