@@ -2963,7 +2963,7 @@ body.ar-open { overflow: hidden; }
 
 .tracking-panel {
     position: absolute;
-    top: 14px;
+    top: 60px;
     left: 14px;
     z-index: 700;
     width: min(342px, calc(100vw - 28px));
@@ -3132,7 +3132,7 @@ body.ar-open { overflow: hidden; }
 
 .guide-panel {
     position: absolute;
-    top: 14px;
+    top: 60px;
     left: 14px;
     z-index: 720;
     width: min(344px, calc(100vw - 28px));

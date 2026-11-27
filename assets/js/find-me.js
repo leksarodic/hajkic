@@ -124,6 +124,13 @@ function startLocation() {
     state.watchId = navigator.geolocation.watchPosition(
         updatePosition,
         (error) => {
+            if (error.code === 1) {
+                const startButton = $('#find-start');
+                if (startButton) {
+                    startButton.textContent = 'Dozvoli lokaciju';
+                    startButton.classList.remove('is-active');
+                }
+            }
             const message = error.code === 1
                 ? 'Pristup lokaciji je odbijen. U Safariju: aA → Postavke veb-sajta → Lokacija → Dozvoli.'
                 : error.code === 3
