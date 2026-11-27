@@ -119,7 +119,7 @@ Verify `/`, `/staze`, `/o-projektu`, `/staza/{slug}/`, `/staza/{slug}`, `/?trail
 3. **Tracking**: on the map press the record button → “Počni snimanje”; walk or simulate
    movement, then check time, distance, speed, ascent/descent, accuracy and GPX. Stop and try
    the GPX download.
-4. **Toponyms**: zoom to level 10+, select a trail, open the pin button. Check category
+4. **Toponyms**: zoom to level 9+, select a trail, open the pin button. Check category
    toggles, clustering, popups and OSM attribution. At low zoom points are intentionally hidden.
 5. **Mobile overflow**: at 320–414 px open the bottom sheet, filters and detail panel and confirm
    `document.documentElement.scrollWidth === innerWidth`.

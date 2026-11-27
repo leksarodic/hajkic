@@ -109,6 +109,7 @@ return [
         'endpoint' => 'https://overpass-api.de/api/interpreter',
         'bbox' => [42.0, 18.4, 46.3, 23.4],
         'near_trails_m' => 700,
+        'min_zoom' => 9,
         'categories' => [
             'drinking_water' => [
                 'label' => 'Voda za piće',

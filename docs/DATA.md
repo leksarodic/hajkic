@@ -86,4 +86,4 @@ No analytics, tracking cookies or advertising. Geolocation and camera are used o
 - `nearest_trail`, `trail_distance_m`
 
 Only selected categories and features near trails are included. The map clusters them and
-shows them from zoom level 10; the “Pronađi me” page lists the nearest five kilometres.
+shows them from zoom level 9; the “Pronađi me” page lists the nearest five kilometres.

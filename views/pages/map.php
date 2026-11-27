@@ -281,7 +281,7 @@ foreach ($mapProviders as $provider) {
                 <h2>Toponimi</h2>
                 <button type="button" class="icon-btn" id="poi-close" aria-label="Zatvori toponime"><?= hajkic_icon('close') ?></button>
             </div>
-            <p class="poi-panel__intro">Crkve, izvori, voda za piće, vrhovi, vidikovci, domovi i druge oznake uz staze. Prikaz od zuma 10.</p>
+            <p class="poi-panel__intro">Crkve, izvori, voda za piće, vrhovi, vidikovci, domovi i druge oznake uz staze. Prikaz od zuma 9.</p>
             <div id="poi-options" class="poi-options"></div>
             <p class="poi-panel__status" id="poi-status">Učitavanje toponima…</p>
             <p class="poi-panel__source">Izvor: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>

@@ -9,7 +9,7 @@ export class PoiLayer {
         this.map = map;
         this.index = index || { categories: [], min_zoom: 10 };
         this.geojson = geojson;
-        this.minZoom = Number(this.index.min_zoom || 10);
+        this.minZoom = Number(this.index.min_zoom || 9);
         this.categories = new Map((this.index.categories || []).map((item) => [item.key, item]));
         this.enabled = new Set(this.loadEnabled());
         this.cluster = null;

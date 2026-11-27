@@ -3,7 +3,7 @@
     "source": "OpenStreetMap contributors",
     "license": "ODbL 1.0",
     "attribution": "Toponimi: © OpenStreetMap saradnici (ODbL)",
-    "min_zoom": 10,
+    "min_zoom": 9,
     "near_trail_m": 700,
     "total": 3436,
     "categories": [
