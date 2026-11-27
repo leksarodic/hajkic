@@ -123,3 +123,9 @@ Verify `/`, `/staze`, `/o-projektu`, `/staza/{slug}/`, `/staza/{slug}`, `/?trail
    toggles, clustering, popups and OSM attribution. At low zoom points are intentionally hidden.
 5. **Mobile overflow**: at 320–414 px open the bottom sheet, filters and detail panel and confirm
    `document.documentElement.scrollWidth === innerWidth`.
+6. **Basemap switch**: “Topo” is default; “Auto” switches to OpenStreetMap standard tiles.
+7. **Vodi me**: select a trail, press “Vodi me”, allow location. Check on/near/off-route status,
+   distance to route/start, progress bar, bearing arrow and the dashed line to the nearest route point.
+   When a trail is selected, other trail lines and trail markers are hidden; toponyms remain.
+8. **Safari location**: on iPhone, the page attempts the geolocation prompt on load and retries on
+   the first tap. If Safari blocks it, use aA → Postavke veb-sajta → Lokacija → Dozvoli.

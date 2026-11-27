@@ -232,6 +232,7 @@ export function renderDetail(container, trail, geojson, options = {}) {
                 ${downloadButton}
                 <button type="button" class="btn btn--ghost" data-action="fit">${hajkicIcon('pin')} Prikaži na mapi</button>
                 <a class="btn btn--ghost" href="${escapeHtml(sourceUrl || '#')}" target="_blank" rel="noopener">${hajkicIcon('external')} PSS stranica</a>
+                <button type="button" class="btn btn--ghost" data-action="guide">${hajkicIcon('compass')} Vodi me</button>
                 <button type="button" class="btn btn--ghost" data-action="ar">${hajkicIcon('camera')} AR pogled</button>
                 <button type="button" class="btn btn--ghost" data-action="copy">${hajkicIcon('copy')} Kopiraj link</button>
                 <button type="button" class="btn btn--ghost" data-action="share">${hajkicIcon('share')} Podeli</button>
@@ -287,6 +288,7 @@ function hajkicIcon(name) {
         gpx: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 15h6"/>',
         info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor" stroke="none"/>',
         camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
+        compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9 4.9-2.1Z"/>',
     };
     return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.info}</svg>`;
 }

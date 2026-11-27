@@ -982,6 +982,31 @@ button { cursor: pointer; }
     box-shadow: 0 0 0 2px rgba(191, 101, 48, .4);
 }
 
+.basemap-switch {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 660;
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+.basemap-switch button {
+    min-height: 32px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 600;
+}
+.basemap-switch button:hover { color: var(--forest); }
+.basemap-switch button.is-active { background: var(--forest); color: #fff; }
+
 .map-controls {
     position: absolute;
     top: 14px;
@@ -1951,6 +1976,12 @@ button { cursor: pointer; }
         right: 10px;
         z-index: 800;
     }
+    .basemap-switch {
+        top: 64px;
+        left: 10px;
+        z-index: 790;
+    }
+    .basemap-switch button { min-height: 30px; padding: 0 10px; font-size: 10.5px; }
     .mobile-search__form {
         position: relative;
         flex: 1;
@@ -2752,6 +2783,7 @@ body.ar-open { overflow: hidden; }
     line-height: 1.65;
 }
 .find-hero__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.find-hero__actions .btn.is-active { background: var(--forest-100); border-color: var(--forest-600); color: var(--forest-700); }
 .find-status {
     display: inline-flex;
     align-items: center;
@@ -2765,6 +2797,8 @@ body.ar-open { overflow: hidden; }
     font-size: 11.5px;
 }
 .find-status.is-error { border-color: #e2b9ae; color: var(--danger); background: #fbf0ea; }
+.find-help { max-width: 620px; margin: 9px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-faint); }
+.find-help strong { color: var(--ink-soft); }
 .find-offline-state { margin: 8px 0 0; color: var(--ink-faint); font-size: 10.5px; }
 .find-offline-state.is-offline { color: var(--danger); }
 
@@ -2860,7 +2894,8 @@ body.ar-open { overflow: hidden; }
     transform-origin: 50% 100%;
     transform: translate(-50%, -100%) rotate(0deg);
 }
-.find-compass__value { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
+.find-compass__value { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); text-align: center; }
+.find-compass-note { margin: 0; max-width: 230px; text-align: center; font-size: 9.5px; line-height: 1.45; color: var(--ink-faint); }
 
 .find-empty { margin: 0; color: var(--ink-faint); font-size: 12px; line-height: 1.6; }
 .find-nearest__title { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
@@ -3089,4 +3124,71 @@ body.ar-open { overflow: hidden; }
         z-index: 1000;
     }
     .explorer[data-sheet="full"] ~ .map-stage .poi-panel { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Trail guidance
+   -------------------------------------------------------------------------- */
+
+.guide-panel {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 720;
+    width: min(344px, calc(100vw - 28px));
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+}
+.guide-panel__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.guide-panel__head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1; }
+.guide-panel__head p { margin: 2px 0 0; font-size: 10px; color: var(--ink-faint); max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-panel__head .icon-btn { margin-left: auto; width: 30px; height: 30px; }
+.guide-panel__arrow {
+    width: 34px; height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--forest-050);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 600;
+    transform: rotate(0deg);
+    transition: transform .2s var(--ease);
+}
+.guide-status { margin: 0 0 9px; padding: 7px 9px; border-radius: 7px; background: var(--paper); font-size: 11px; color: var(--ink-soft); }
+.guide-status.is-on { background: var(--forest-050); color: var(--forest-700); }
+.guide-status.is-near { background: #f4ead7; color: #7d5d27; }
+.guide-status.is-off { background: var(--danger-100); color: var(--danger); }
+.guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; border: 1px solid var(--line); border-radius: 10px; background: var(--line); overflow: hidden; }
+.guide-grid > div { padding: 8px 10px; background: var(--surface); min-width: 0; }
+.guide-grid span { display: block; margin-bottom: 2px; font-size: 8.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint); }
+.guide-grid strong { display: block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-progress { height: 6px; margin-top: 10px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
+.guide-progress span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width .3s var(--ease); }
+.guide-hint { margin: 8px 0 0; font-size: 10.5px; color: var(--ink-soft); }
+.guide-coords { margin: 5px 0 0; font-family: var(--font-mono); font-size: 9px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.guide-actions { display: flex; gap: 6px; margin-top: 9px; }
+.guide-actions .btn { min-height: 32px; font-size: 10.5px; }
+.guide-note { margin: 8px 0 0; font-size: 9px; line-height: 1.5; color: var(--ink-faint); }
+.guide-user-marker { animation: user-pulse 2s ease-out infinite; }
+
+@media (max-width: 860px) {
+    .guide-panel {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: calc(146px + 12px);
+        width: auto;
+        max-height: 48dvh;
+        overflow-y: auto;
+        z-index: 1000;
+    }
+    .explorer[data-sheet="full"] ~ .map-stage .guide-panel { display: none; }
+    .guide-panel:not([hidden]) ~ .map-legend { display: none; }
 }

@@ -36,6 +36,7 @@ const el = {
     dot: $('#find-dot'),
     needle: $('#find-needle'),
     compassValue: $('#find-compass-value'),
+    compassNote: $('#find-compass-note'),
     compassButton: $('#find-compass-button'),
     offlineState: $('#find-offline-state'),
     cacheCount: $('#find-cache-count'),
@@ -64,6 +65,7 @@ async function boot() {
     state.poiIndex = poiIndex;
     state.pois = pois;
 
+    initCompass();
     await maybeStartFromPermission();
     cacheForOffline();
 }
@@ -81,13 +83,28 @@ function bindActions() {
 }
 
 async function maybeStartFromPermission() {
-    if (!navigator.permissions?.query) return;
+    // Safari/iOS may show the permission dialog immediately, but some versions
+    // require a user gesture. Try once, then retry on the first tap.
+    let permissionState = 'prompt';
     try {
-        const permission = await navigator.permissions.query({ name: 'geolocation' });
-        if (permission.state === 'granted') startLocation();
+        if (navigator.permissions?.query) {
+            const permission = await navigator.permissions.query({ name: 'geolocation' });
+            permissionState = permission.state;
+        }
     } catch {
-        // Some browsers do not expose the geolocation permission state.
+        // Safari often does not expose geolocation permission state.
     }
+
+    if (permissionState === 'denied') {
+        setStatus('Lokacija je blokirana. U Safariju otvorite aA → Postavke veb-sajta → Lokacija i izaberite Dozvoli.', true);
+        return;
+    }
+
+    window.setTimeout(startLocation, 250);
+    document.addEventListener('pointerdown', function retryLocation() {
+        document.removeEventListener('pointerdown', retryLocation);
+        if (state.watchId === null) startLocation();
+    }, { once: true });
 }
 
 function startLocation() {
@@ -97,13 +114,18 @@ function startLocation() {
     }
     if (state.watchId !== null) return;
 
-    setStatus('Tražim GPS signal…');
+    const startButton = $('#find-start');
+    if (startButton) {
+        startButton.textContent = 'Lokacija uključena';
+        startButton.classList.add('is-active');
+    }
+    setStatus('Tražim GPS signal… Dozvolite lokaciju ako se pojavi dijalog.');
     el.dot?.classList.add('is-live');
     state.watchId = navigator.geolocation.watchPosition(
         updatePosition,
         (error) => {
             const message = error.code === 1
-                ? 'Pristup lokaciji je odbijen. Dozvolite lokaciju u pregledaču.'
+                ? 'Pristup lokaciji je odbijen. U Safariju: aA → Postavke veb-sajta → Lokacija → Dozvoli.'
                 : error.code === 3
                     ? 'GPS signal je istekao. Izađite na otvoreno i pokušajte ponovo.'
                     : 'Lokacija trenutno nije dostupna.';
@@ -328,12 +350,32 @@ function updateCompass() {
     if (!el.needle) return;
     if (state.heading === null) {
         el.needle.style.transform = 'rotate(0deg)';
-        if (el.compassValue) el.compassValue.textContent = 'Kompas nije uključen';
+        if (el.compassValue) el.compassValue.textContent = state.compassMessage || 'Dodirnite „Uključi kompas“';
         return;
     }
     el.needle.style.transform = `rotate(${state.heading}deg)`;
     if (el.compassValue) el.compassValue.textContent = `${Math.round(state.heading)}°`;
     if (el.heading) el.heading.textContent = `${Math.round(state.heading)}°`;
+}
+
+function initCompass() {
+    if (typeof DeviceOrientationEvent === 'undefined') {
+        setCompassUnavailable('Kompas nije dostupan na ovom uređaju. Računari obično nemaju senzor; koristite telefon.');
+        return;
+    }
+    const isTouchDevice = navigator.maxTouchPoints > 0 || (typeof window.ontouchstart !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
+    if (!isTouchDevice) {
+        setCompassUnavailable('Kompas nije dostupan na računaru. Na telefonu ga možete uključiti dodirom.');
+        return;
+    }
+    if (el.compassValue) el.compassValue.textContent = 'Dodirnite „Uključi kompas“';
+}
+
+function setCompassUnavailable(message) {
+    state.compassMessage = message;
+    if (el.compassValue) el.compassValue.textContent = message;
+    if (el.compassNote) el.compassNote.textContent = 'Kompas koristi senzore telefona. Na laptopu nije dostupan.';
+    if (el.compassButton) el.compassButton.hidden = true;
 }
 
 function bindCompass() {
@@ -362,7 +404,11 @@ async function requestCompass() {
         }
         bindCompass();
         if (el.compassValue) el.compassValue.textContent = 'Kompas je uključen';
+        if (el.compassNote) el.compassNote.textContent = 'Kompas se osvežava sa telefona.';
         el.compassButton.hidden = true;
+        window.setTimeout(() => {
+            if (state.heading === null) setCompassUnavailable('Kompas nije dostupan na ovom uređaju. Proverite dozvole za kretanje/senzore.');
+        }, 3000);
     } catch {
         if (el.compassValue) el.compassValue.textContent = 'Kompas nije dostupan';
     }

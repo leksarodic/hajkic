@@ -16,6 +16,14 @@ $initialDifficulties = (array) ($initial['difficulty'] ?? []);
 $trailCount = (int) ($counts['trails'] ?? 0);
 $gpxCount = (int) ($counts['with_gpx'] ?? 0);
 $elevationCount = (int) ($counts['with_elevation'] ?? 0);
+$mapProviders = (array) config('map.providers');
+$defaultProvider = 'topo';
+foreach ($mapProviders as $provider) {
+    if (!empty($provider['default'])) {
+        $defaultProvider = (string) $provider['id'];
+        break;
+    }
+}
 ?>
 <main class="map-shell" id="main" data-page="map">
     <aside class="explorer" id="explorer" aria-label="Pretraga i lista staza">
@@ -224,6 +232,16 @@ $elevationCount = (int) ($counts['with_elevation'] ?? 0);
     <section class="map-stage" aria-label="Interaktivna mapa planinarskih staza">
         <div id="map" class="map" role="application" aria-label="Mapa staza Srbije"></div>
 
+        <div class="basemap-switch" id="basemap-switch" role="group" aria-label="Izbor podloge mape">
+            <?php foreach ($mapProviders as $provider): ?>
+                <button type="button" data-basemap="<?= h((string) $provider['id']) ?>"
+                        class="<?= $provider['id'] === $defaultProvider ? 'is-active' : '' ?>"
+                        aria-pressed="<?= $provider['id'] === $defaultProvider ? 'true' : 'false' ?>">
+                    <?= h((string) ($provider['short'] ?? $provider['name'] ?? $provider['id'])) ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+
         <div class="mobile-search">
             <form role="search" class="mobile-search__form" id="mobile-search-form">
                 <label class="sr-only" for="trail-search-mobile">Pretraga staza</label>
@@ -267,6 +285,32 @@ $elevationCount = (int) ($counts['with_elevation'] ?? 0);
             <div id="poi-options" class="poi-options"></div>
             <p class="poi-panel__status" id="poi-status">Učitavanje toponima…</p>
             <p class="poi-panel__source">Izvor: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>
+        </section>
+
+        <section class="guide-panel" id="guide-panel" hidden aria-label="Vođenje do staze">
+            <div class="guide-panel__head">
+                <span class="guide-panel__arrow" id="guide-arrow" aria-hidden="true">↑</span>
+                <div>
+                    <h2>Vodi me</h2>
+                    <p id="guide-name">—</p>
+                </div>
+                <button type="button" class="icon-btn" id="guide-close" aria-label="Zatvori vođenje"><?= hajkic_icon('close') ?></button>
+            </div>
+            <p class="guide-status" id="guide-status">Uključujem GPS…</p>
+            <div class="guide-grid">
+                <div><span>Do rute</span><strong id="guide-distance">—</strong></div>
+                <div><span>Do početka</span><strong id="guide-start-distance">—</strong></div>
+                <div><span>Napredak</span><strong id="guide-progress">—</strong></div>
+                <div><span>Smer</span><strong id="guide-bearing">—</strong></div>
+            </div>
+            <div class="guide-progress"><span id="guide-progress-bar"></span></div>
+            <p class="guide-hint" id="guide-start-hint"></p>
+            <p class="guide-coords" id="guide-coords">GPS još nije primljen.</p>
+            <div class="guide-actions">
+                <button type="button" class="btn btn--ghost btn--small" id="guide-stop">Zaustavi</button>
+                <button type="button" class="btn btn--ghost btn--small" id="guide-start" hidden>Počni ponovo</button>
+            </div>
+            <p class="guide-note">Vođenje koristi GPS i stvarnu GPX geometriju. Nije zamena za markacije, kartu i procenu terena.</p>
         </section>
 
         <section class="tracking-panel" id="tracking-panel" hidden aria-label="Snimanje kretanja">

@@ -21,7 +21,11 @@ $counts = (array) ($indexMeta['counts'] ?? []);
                 <a class="btn btn--ghost" href="<?= h(url('/')) ?>"><?= hajkic_icon('pin') ?> Na mapu</a>
             </div>
             <p class="find-status" id="find-status" role="status" aria-live="polite">
-                Lokacija još nije uključena.
+                Dozvolite lokaciju da biste videli gde ste.
+            </p>
+            <p class="find-help">
+                Safari: ako se dijalog ne pojavi, otvorite <strong>aA → Postavke veb-sajta → Lokacija</strong> i izaberite <strong>Dozvoli</strong>.
+                Na računaru kompas obično nije dostupan; koristite telefon.
             </p>
             <p class="find-offline-state" id="find-offline-state" aria-live="polite"></p>
         </div>
@@ -60,6 +64,7 @@ $counts = (array) ($indexMeta['counts'] ?? []);
                 </div>
                 <p class="find-compass__value" id="find-compass-value">Kompas nije uključen</p>
                 <button type="button" class="btn btn--ghost btn--small" id="find-compass-button">Uključi kompas</button>
+                <p class="find-compass-note" id="find-compass-note"></p>
             </div>
         </section>
 

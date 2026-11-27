@@ -29,10 +29,15 @@ export class TrailMap {
         this.selectedGroup = null;
         this.selectedSlug = null;
         this.hoveredSlug = null;
+        this.detailMode = false;
         this.profileMarker = null;
         this.locationLayer = null;
         this.trackingLayer = null;
         this.trackingPath = null;
+        this.guideLayer = null;
+        this.guideUser = null;
+        this.guideTarget = null;
+        this.guideLine = null;
         this.trackingMarker = null;
         this.trackingAccuracy = null;
         this.countryLayer = null;
@@ -172,6 +177,26 @@ export class TrailMap {
         return this;
     }
 
+    setDetailMode(enabled) {
+        if (!this.map || this.detailMode === enabled) return;
+        this.detailMode = enabled;
+        if (enabled) {
+            if (this.overviewLayer && this.map.hasLayer(this.overviewLayer)) {
+                this.map.removeLayer(this.overviewLayer);
+            }
+            if (this.overviewCasing && this.map.hasLayer(this.overviewCasing)) {
+                this.map.removeLayer(this.overviewCasing);
+            }
+            if (this.cluster && this.map.hasLayer(this.cluster)) {
+                this.map.removeLayer(this.cluster);
+            }
+            return;
+        }
+        if (this.overviewCasing && !this.map.hasLayer(this.overviewCasing)) this.overviewCasing.addTo(this.map);
+        if (this.overviewLayer && !this.map.hasLayer(this.overviewLayer)) this.overviewLayer.addTo(this.map);
+        if (this.cluster && !this.map.hasLayer(this.cluster)) this.cluster.addTo(this.map);
+    }
+
     setOverview(geojson) {
         if (!this.map) return this;
         if (this.overviewLayer) {
@@ -222,7 +247,12 @@ export class TrailMap {
             },
         }).addTo(this.map);
 
-        this.overviewLayer.bringToFront();
+        if (this.detailMode) {
+            this.map.removeLayer(this.overviewLayer);
+            if (this.overviewCasing) this.map.removeLayer(this.overviewCasing);
+        } else {
+            this.overviewLayer.bringToFront();
+        }
         this.selectedGroup?.eachLayer((child) => child.bringToFront?.());
         return this;
     }
@@ -338,6 +368,7 @@ export class TrailMap {
     async select(trail, geojson) {
         if (!this.map) return;
         this.clearSelectionLayers();
+        this.setDetailMode(true);
         this.selectedSlug = trail.slug;
 
         const previousMarker = this.markers.get(trail.slug);
@@ -473,6 +504,7 @@ export class TrailMap {
 
     clearSelection() {
         this.clearSelectionLayers();
+        this.setDetailMode(false);
     }
 
     setProfilePoint(point) {
@@ -521,7 +553,6 @@ export class TrailMap {
             }
         }
         this.currentProvider = id;
-        this.map.attributionControl?.setPrefix('');
     }
 
     setTrackingPosition(lat, lng, accuracy = null) {
@@ -591,6 +622,58 @@ export class TrailMap {
             this.trackingLayer.remove();
             this.trackingLayer = null;
         }
+    }
+
+    setGuidePosition(lat, lng, accuracy = null) {
+        if (!this.map) return;
+        if (!this.guideLayer) this.guideLayer = L.layerGroup().addTo(this.map);
+        if (!this.guideUser) {
+            this.guideUser = L.circleMarker([lat, lng], {
+                radius: 8,
+                color: '#ffffff',
+                weight: 3,
+                fillColor: '#1d5a3b',
+                fillOpacity: 1,
+                className: 'guide-user-marker',
+            }).addTo(this.guideLayer);
+        } else {
+            this.guideUser.setLatLng([lat, lng]);
+        }
+    }
+
+    setGuideTarget(userLat, userLng, targetLat, targetLng) {
+        if (!this.map) return;
+        if (!this.guideLayer) this.guideLayer = L.layerGroup().addTo(this.map);
+        if (!this.guideTarget) {
+            this.guideTarget = L.circleMarker([targetLat, targetLng], {
+                radius: 7,
+                color: '#ffffff',
+                weight: 2,
+                fillColor: '#cf5c28',
+                fillOpacity: 1,
+            }).addTo(this.guideLayer);
+        } else {
+            this.guideTarget.setLatLng([targetLat, targetLng]);
+        }
+        if (!this.guideLine) {
+            this.guideLine = L.polyline([[userLat, userLng], [targetLat, targetLng]], {
+                color: '#cf5c28',
+                weight: 2,
+                opacity: 0.75,
+                dashArray: '6 6',
+                interactive: false,
+            }).addTo(this.guideLayer);
+        } else {
+            this.guideLine.setLatLngs([[userLat, userLng], [targetLat, targetLng]]);
+        }
+    }
+
+    clearGuide() {
+        this.guideLayer?.remove();
+        this.guideLayer = null;
+        this.guideUser = null;
+        this.guideTarget = null;
+        this.guideLine = null;
     }
 
     locate() {

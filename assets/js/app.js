@@ -31,6 +31,7 @@ import { TrailMap } from './map.js';
 import { renderDetail } from './detail.js';
 import { Tracker } from './tracking.js';
 import { PoiLayer } from './poi.js';
+import { Guide } from './guide.js';
 import { bearingDegrees, formatShortDistance, haversine } from './lib/format.js';
 
 const config = window.HAJKIC || {};
@@ -138,6 +139,8 @@ async function bootMap() {
     setupMapControls();
     setupTracking();
     setupToponyms();
+    setupBasemapSwitch();
+    setupGuide();
 
     loadCountryBorder()
         .then((border) => {
@@ -148,9 +151,10 @@ async function bootMap() {
     applyMapFilters({ initial: true });
 
     // Leaflet may measure the container before the CSS grid has settled.
+    // Do not reset the view if a deep-linked trail is about to be fitted.
     window.requestAnimationFrame(() => {
         state.map?.map?.invalidateSize({ pan: false });
-        state.map?.resetView();
+        if (!state.selectedSlug) state.map?.resetView();
     });
 
     // Load the lightweight overview after the list is interactive.
@@ -501,6 +505,9 @@ function updateUrl() {
 async function selectTrail(slug, options = {}) {
     if (!slug) return;
 
+    state.guide?.stop();
+    document.getElementById('guide-panel') && (document.getElementById('guide-panel').hidden = true);
+
     state.lastFocused = document.activeElement;
     state.detailController?.abort();
     state.detailController = new AbortController();
@@ -552,6 +559,17 @@ async function selectTrail(slug, options = {}) {
         });
         bindAction('copy', () => copyTrailLink(slug));
         bindAction('share', () => shareTrail(trail, slug));
+        bindAction('guide', () => {
+            if (!trail.geometry?.start_point && !geojson?.features?.length) {
+                showToast('Staza nema geometriju za vođenje.');
+                return;
+            }
+            closeDetail(true);
+            document.getElementById('tracking-panel')?.setAttribute('hidden', '');
+            document.getElementById('poi-panel')?.setAttribute('hidden', '');
+            document.getElementById('poi-toggle')?.setAttribute('aria-expanded', 'false');
+            state.guide?.start(trail, geojson);
+        });
         bindAction('ar', async () => {
             if (!trail.geometry?.start_point && !geojson?.features?.length) {
                 showToast('AR nema poznatu lokaciju staze.');
@@ -604,6 +622,9 @@ function closeDetail(keepSelection = false) {
     state.map?.setProfilePoint(null);
 
     if (!keepSelection) {
+        state.guide?.stop();
+        const guidePanel = document.getElementById('guide-panel');
+        if (guidePanel) guidePanel.hidden = true;
         state.map?.clearSelection();
         state.selectedSlug = null;
         markSelectedCard(null);
@@ -665,6 +686,19 @@ async function shareTrail(trail, slug) {
 // ---------------------------------------------------------------------------
 // Map controls, status, sheet
 // ---------------------------------------------------------------------------
+
+function setupBasemapSwitch() {
+    document.querySelectorAll('#basemap-switch [data-basemap]').forEach((button) => {
+        button.addEventListener('click', () => {
+            state.map?.setProvider(button.dataset.basemap);
+            document.querySelectorAll('#basemap-switch [data-basemap]').forEach((item) => {
+                const active = item === button;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-pressed', String(active));
+            });
+        });
+    });
+}
 
 function setupToponyms() {
     const panel = document.getElementById('poi-panel');
@@ -776,6 +810,27 @@ function setupToponyms() {
     });
 }
 
+function setupGuide() {
+    const panel = document.getElementById('guide-panel');
+    if (!panel || !state.map) return;
+    state.guide = new Guide(state.map, {
+        panel,
+        name: document.getElementById('guide-name'),
+        status: document.getElementById('guide-status'),
+        distance: document.getElementById('guide-distance'),
+        startDistance: document.getElementById('guide-start-distance'),
+        progress: document.getElementById('guide-progress'),
+        progressBar: document.getElementById('guide-progress-bar'),
+        bearing: document.getElementById('guide-bearing'),
+        arrow: document.getElementById('guide-arrow'),
+        coords: document.getElementById('guide-coords'),
+        startHint: document.getElementById('guide-start-hint'),
+        stop: document.getElementById('guide-stop'),
+        start: document.getElementById('guide-start'),
+        close: document.getElementById('guide-close'),
+    });
+}
+
 function setupTracking() {
     const panel = document.getElementById('tracking-panel');
     const openButton = document.getElementById('track-open');
@@ -818,6 +873,10 @@ function setupTracking() {
         if (open) {
             const poiPanel = document.getElementById('poi-panel');
             if (poiPanel) poiPanel.hidden = true;
+            if (state.guide) {
+                state.guide.stop();
+                document.getElementById('guide-panel')?.setAttribute('hidden', '');
+            }
         }
     });
     closeButton?.addEventListener('click', () => setOpen(false));

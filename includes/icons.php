@@ -35,6 +35,7 @@ function hajkic_icon(string $name, string $class = ''): string
         'flag'      => '<path d="M5 21V4h13l-2 4 2 4H5"/>',
         'camera'    => '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
         'record'    => '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+        'compass'   => '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9 4.9-2.1Z"/>',
     ];
 
     $path = $paths[$name] ?? $paths['info'];

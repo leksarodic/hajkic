@@ -85,6 +85,21 @@ async function main() {
         await page.waitForTimeout(300);
         assert.equal(await page.locator('#ar-view').count(), 0, 'AR overlay should close and stop the camera');
 
+        // Guidance mode.
+        await page.click('[data-action="guide"]');
+        await page.waitForTimeout(1200);
+        assert.equal(await page.locator('#guide-panel').isHidden(), false, 'guide panel should open');
+        assert.ok((await page.locator('#guide-status').innerText()).length > 5, 'guide should report on/near/off route');
+        await page.click('#guide-close');
+        await page.waitForTimeout(200);
+        assert.equal(await page.locator('#guide-panel').isHidden(), true, 'guide panel should close');
+
+        // Basemap switch.
+        await page.click('[data-basemap="osm"]');
+        assert.equal(await page.locator('#basemap-switch .is-active').innerText(), 'Auto');
+        await page.click('[data-basemap="topo"]');
+        assert.equal(await page.locator('#basemap-switch .is-active').innerText(), 'Topo');
+
         // Find me page.
         const findPage = await context.newPage();
         await findPage.goto(`${BASE}/pronadji-me`, { waitUntil: 'domcontentloaded' });
