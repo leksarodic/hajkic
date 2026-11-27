@@ -1,0 +1,90 @@
+{
+    "generated_at": "2026-11-27T11:16:08Z",
+    "source": "OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "attribution": "Toponimi: © OpenStreetMap saradnici (ODbL)",
+    "min_zoom": 10,
+    "near_trail_m": 700,
+    "total": 3436,
+    "categories": [
+        {
+            "key": "drinking_water",
+            "label": "Voda za piće",
+            "color": "#2f7d9e",
+            "count": 463
+        },
+        {
+            "key": "spring",
+            "label": "Izvor",
+            "color": "#3c8c72",
+            "count": 352
+        },
+        {
+            "key": "church",
+            "label": "Crkva",
+            "color": "#8a6b3f",
+            "count": 415
+        },
+        {
+            "key": "monastery",
+            "label": "Manastir",
+            "color": "#7f5a35",
+            "count": 4
+        },
+        {
+            "key": "peak",
+            "label": "Vrh",
+            "color": "#6b5b3e",
+            "count": 1125
+        },
+        {
+            "key": "viewpoint",
+            "label": "Vidikovac",
+            "color": "#bf6530",
+            "count": 398
+        },
+        {
+            "key": "hut",
+            "label": "Planinarski dom / kuća",
+            "color": "#1d5a3b",
+            "count": 55
+        },
+        {
+            "key": "shelter",
+            "label": "Sklonište",
+            "color": "#4f6b55",
+            "count": 239
+        },
+        {
+            "key": "picnic",
+            "label": "Mesto za odmor",
+            "color": "#8a7b3c",
+            "count": 220
+        },
+        {
+            "key": "cave",
+            "label": "Pećina",
+            "color": "#5c5b57",
+            "count": 115
+        },
+        {
+            "key": "lake",
+            "label": "Jezero",
+            "color": "#3c6f8a",
+            "count": 50
+        }
+    ],
+    "raw_counts": {
+        "drinking_water": 7619,
+        "spring": 4394,
+        "church": 7257,
+        "monastery": 42,
+        "peak": 17870,
+        "viewpoint": 2331,
+        "hut": 414,
+        "shelter": 1977,
+        "picnic": 928,
+        "cave": 1267,
+        "lake": 2706
+    }
+}
