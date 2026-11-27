@@ -118,9 +118,7 @@ $sections = [
                     <?php if (is_string($text) && trim($text) !== ''): ?>
                         <section>
                             <h2><?= h($title) ?></h2>
-                            <?php foreach (preg_split('/\n{2,}/', trim($text)) ?: [] as $paragraph): ?>
-                                <p><?= nl2br(h($paragraph)) ?></p>
-                            <?php endforeach; ?>
+                            <?= hajkic_prose_html($text) ?>
                         </section>
                     <?php endif; ?>
                 <?php endforeach; ?>

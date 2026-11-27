@@ -2573,7 +2573,7 @@ body.ar-open { overflow: hidden; }
     align-items: start;
     padding-top: 40px;
 }
-.trail-prose { min-width: 0; max-width: 760px; }
+.trail-prose { min-width: 0; max-width: 100%; }
 .trail-prose section { margin-bottom: 36px; }
 .trail-prose h2 {
     margin: 0 0 11px;

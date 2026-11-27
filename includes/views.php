@@ -21,6 +21,47 @@ function hajkic_format_number(?float $value, int $decimals = 1): ?string
     return $formatted === '' ? '0' : $formatted;
 }
 
+/**
+ * Render scraped PSS prose. Blank lines separate paragraphs. Within a
+ * paragraph, lines that look like source wrapping (most of them close to the
+ * 60–80 character source width) are joined into one flowing line; blocks with
+ * deliberately short lines, such as control-point lists, keep their breaks.
+ */
+function hajkic_prose_html(string $text): string
+{
+    $text = trim(str_replace(["\r\n", "\r"], "\n", $text));
+    if ($text === '') {
+        return '';
+    }
+
+    $blocks = preg_split('/\n[ \t]*\n/', $text) ?: [];
+    $html = '';
+
+    foreach ($blocks as $block) {
+        $lines = array_values(array_filter(
+            array_map(static fn (string $line): string => trim($line), explode("\n", $block)),
+            static fn (string $line): bool => $line !== ''
+        ));
+        if ($lines === []) {
+            continue;
+        }
+
+        $wrapWidth = 0;
+        foreach ($lines as $line) {
+            $length = mb_strlen($line, 'UTF-8');
+            if ($length >= 50 && $length <= 95) {
+                $wrapWidth++;
+            }
+        }
+        $softWrapped = count($lines) > 1 && ($wrapWidth / count($lines)) >= 0.7;
+
+        $content = $softWrapped ? implode(' ', $lines) : implode("\n", $lines);
+        $html .= '<p>' . nl2br(h($content)) . "</p>\n";
+    }
+
+    return $html;
+}
+
 function hajkic_format_distance_pair(array $distance): array
 {
     $official = isset($distance['official_km']) && $distance['official_km'] !== null

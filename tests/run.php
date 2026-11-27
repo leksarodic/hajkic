@@ -497,6 +497,20 @@ T::test('nepotpuni zapisi koriste null, ne nulu', function () {
     T::same('minimal', $trail['data_quality']['level']);
 });
 
+T::test('spaja meko prelomljene PSS redove u tekući tekst', function () {
+    $text = "Prvi red koji je dovoljno dug da izgleda kao prelomljen izvor teksta i nastavlja\nse u sledećem redu bez praznog reda između njih, što je tipičan izvorni prelom.\n\n• Druga stavka.";
+    $html = hajkic_prose_html($text);
+    T::false(str_contains($html, '<br'), 'soft wraps should not become line breaks');
+    T::contains('nastavlja se u sledećem redu', $html);
+    T::contains('<p>• Druga stavka.</p>', $html);
+});
+
+T::test('čuva namerno kratke redove liste', function () {
+    $html = hajkic_prose_html("• Kontrolne tačke:\nKT-1 vrh\nKT-2 izvor");
+    T::contains('KT-1 vrh<br', $html);
+    T::contains('KT-2 izvor', $html);
+});
+
 echo "\n";
 echo "Rezultat: " . T::$passed . " prošlo, " . T::$failed . " palo.\n";
 if (T::$failed > 0) {
