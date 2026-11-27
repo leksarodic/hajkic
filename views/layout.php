@@ -200,6 +200,15 @@ $clientConfig = [
 <?php endforeach; ?>
 <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        var hadServiceWorker = !!navigator.serviceWorker.controller;
+        var refreshingForWorker = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            // Reload once when a new worker replaces the old one, so updated
+            // JS/CSS is used immediately instead of one visit later.
+            if (!hadServiceWorker || refreshingForWorker) return;
+            refreshingForWorker = true;
+            location.reload();
+        });
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('<?= h(url('/sw.js')) ?>', { scope: '<?= h(url('/')) ?>' }).catch(function () {});
         });
