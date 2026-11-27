@@ -147,7 +147,7 @@ $clientConfig = [
                 </svg>
                 <span class="brand__word">Hajkić</span>
             </a>
-            <p>Nezavisan vodič kroz planinarske staze Srbije. Bez reklama, bez praćenja, bez lažnih podataka.</p>
+            <p>Nezavisan vodič kroz planinarske staze Srbije.</p>
         </div>
         <nav class="site-footer__nav" aria-label="Navigacija u podnožju">
             <div>
