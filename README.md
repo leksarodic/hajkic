@@ -16,7 +16,7 @@ Hajkić combines the public trail register of the **Mountaineering Association o
 - search and filters by region, mountain, difficulty, distance, ascent and GPX availability
 - trail detail panel with official PSS values separated from GPX-calculated values
 - interactive elevation profile linked to the map
-- **Pronađi me** offline-capable page with coordinates, altitude, compass, nearest trail and toponyms
+- **Pronađi me** offline-capable page with coordinates, altitude, compass, topo map, nearest trail/toponyms and a prepared copyable GSS message
 - GPS track recording with distance, time, speed and GPX export
 - OpenStreetMap toponyms along trails (water, springs, churches, peaks, viewpoints, huts and more)
 - “Gde sam?” location lookup with nearest trails, distance and bearing

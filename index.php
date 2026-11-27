@@ -195,7 +195,7 @@ if ($path === '/pronadji-me' || $path === '/pronadji-me/') {
     $renderPage([
         'view'            => 'find-me',
         'page'            => 'find-me',
-        'useMap'          => false,
+        'useMap'          => true,
         'useApp'          => false,
         'extraScripts'    => ['assets/js/find-me.js'],
         'bodyClass'       => 'find-page-body',

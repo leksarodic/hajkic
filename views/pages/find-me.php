@@ -49,7 +49,11 @@ $counts = (array) ($indexMeta['counts'] ?? []);
                 <div><dt>Vreme telefona</dt><dd id="find-time">—</dd></div>
                 <div><dt>Lokalno vreme</dt><dd id="find-local-time">—</dd></div>
             </dl>
-            <button type="button" class="btn btn--ghost btn--small" id="find-copy">Kopiraj koordinate</button>
+            <div class="find-copy-actions">
+                <button type="button" class="btn btn--ghost btn--small" id="find-copy">Kopiraj koordinate</button>
+                <button type="button" class="btn btn--ghost btn--small" id="find-copy-gss">Kopiraj poruku za GSS</button>
+            </div>
+            <p class="find-copy-note">Poruka za GSS se samo kopira; ne šalje se automatski.</p>
         </section>
 
         <section class="find-card find-card--compass" aria-labelledby="find-compass-title">
@@ -84,11 +88,14 @@ $counts = (array) ($indexMeta['counts'] ?? []);
 
         <section class="find-card find-card--map" aria-labelledby="find-map-title">
             <div class="find-card__head">
-                <h2 id="find-map-title">Šematska karta okoline</h2>
-                <span class="find-hint">bez mreže</span>
+                <h2 id="find-map-title">Karta okoline</h2>
+                <span class="find-hint">topo podloga</span>
             </div>
-            <div class="find-minimap" id="find-map">
-                <p class="find-empty">Karta se crta kada dobijemo lokaciju.</p>
+            <div class="find-minimap-wrap">
+                <div class="find-minimap find-minimap--leaflet" id="find-map">
+                    <p class="find-empty">Karta se crta kada dobijemo lokaciju.</p>
+                </div>
+                <div class="find-map-note" id="find-map-note" hidden>Topo pločice nisu dostupne bez mreže — prikazane su staze i tačke.</div>
             </div>
             <div class="find-map-legend">
                 <span><i class="find-legend-line"></i> staza</span>
@@ -116,7 +123,7 @@ $counts = (array) ($indexMeta['counts'] ?? []);
             <div class="find-card__head"><h2 id="find-offline-title">Offline rad</h2></div>
             <p class="find-note">
                 Nakon prvog otvaranja stranica i lokalni podaci se čuvaju u pregledaču. GPS nastavlja da radi
-                bez mreže; karta okoline se crta iz lokalnih podataka. Mrežne podloge i dalje zahtevaju internet.
+                bez mreže; staze i tačke se crtaju iz lokalnih podataka. Topo pločice zahtevaju internet.
             </p>
             <p class="find-cache-count" id="find-cache-count">Proveravam keš…</p>
             <button type="button" class="btn btn--ghost btn--small" id="find-cache-now">Osveži offline kopiju</button>

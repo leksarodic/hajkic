@@ -2992,6 +2992,24 @@ body.ar-open { overflow: hidden; }
 .find-poi-item.is-selected .find-poi-body strong { color: var(--forest-700); }
 .find-pois li:last-child .find-poi-item { border-bottom: 0; }
 .find-minimap svg { display: block; width: 100%; height: auto; }
+.find-minimap-wrap { position: relative; }
+.find-minimap--leaflet { position: relative; height: 300px; min-height: 300px; }
+.find-minimap--leaflet .leaflet-container { width: 100%; height: 100%; background: var(--paper); font-family: var(--font-sans); }
+.find-map-note {
+    position: absolute;
+    left: 8px; right: 8px; bottom: 8px;
+    z-index: 500;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .92);
+    color: var(--ink-soft);
+    font-size: 9.5px;
+    line-height: 1.4;
+}
+.find-copy-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.find-copy-actions .btn { margin-top: 0; }
+.find-copy-note { margin: 6px 0 0; font-size: 9.5px; color: var(--ink-faint); }
 .find-map__trail { fill: none; stroke: var(--forest-600); stroke-width: 1.5; opacity: .45; }
 .find-map__poi { opacity: .8; stroke: #fff; stroke-width: 1; }
 .find-map__user-ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .5; }
@@ -3018,6 +3036,7 @@ body.ar-open { overflow: hidden; }
     .find-card { padding: 18px; }
     .find-facts { grid-template-columns: 1fr; }
     .find-minimap { min-height: 200px; }
+    .find-minimap--leaflet { height: 240px; min-height: 240px; }
     .find-coords strong { font-size: 20px; }
 }
 

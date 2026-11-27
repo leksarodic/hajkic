@@ -112,10 +112,15 @@ Verify `/`, `/staze`, `/o-projektu`, `/staza/{slug}/`, `/staza/{slug}`, `/?trail
 ## Tracking, find-me and toponyms
 
 1. **Pronađi me**: open `/pronadji-me`, allow location. Check coordinates, accuracy, nearest
-   trail, nearest POIs and the schematic local map. Turn the phone to test the compass.
+   trail, nearest POIs and the local topo map with trail lines and toponym dots. Turn the phone
+   to test the compass; on a laptop the compass should show an information message.
+   Click a nearby toponym to highlight it, show its details and draw the target line.
+   Use **Kopiraj poruku za GSS** and check the copied text contains decimal + DMS coordinates,
+   accuracy, nearest trail/toponym, time and map links.
 2. **Offline find-me**: open the page once online, wait for “Sačuvano za offline”, then enable
-   airplane mode and reload. The page, trail index, overview and POIs should load from cache;
-   GPS still works. Tile maps are not cached.
+   airplane mode and reload. The page, Leaflet shell, trail index, overview and POIs should
+   load from cache; GPS still works. Topo tiles are not cached, so the map shows trail lines,
+   points and an explicit offline note.
 3. **Tracking**: on the map press the record button → “Počni snimanje”; walk or simulate
    movement, then check time, distance, speed, ascent/descent, accuracy and GPX. Stop and try
    the GPX download.

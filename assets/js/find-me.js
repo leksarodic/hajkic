@@ -20,6 +20,16 @@ const state = {
     cached: false,
     nearbyPois: [],
     selectedPoiIndex: null,
+    nearestTrail: null,
+    miniMap: null,
+    miniMapReady: false,
+    miniTileError: false,
+    miniUser: null,
+    miniAccuracy: null,
+    miniTrails: null,
+    miniPois: null,
+    miniSelected: null,
+    miniSelectedLine: null,
 };
 
 const el = {
@@ -43,6 +53,7 @@ const el = {
     offlineState: $('#find-offline-state'),
     cacheCount: $('#find-cache-count'),
     copy: $('#find-copy'),
+    copyGss: $('#find-copy-gss'),
 };
 
 boot().catch((error) => {
@@ -78,6 +89,7 @@ function bindActions() {
     $('#find-cache-now')?.addEventListener('click', () => cacheForOffline(true));
     el.compassButton?.addEventListener('click', requestCompass);
     el.copy?.addEventListener('click', copyCoordinates);
+    el.copyGss?.addEventListener('click', copyGssMessage);
     $('#find-poi-clear')?.addEventListener('click', () => clearPoiSelection());
     el.map?.addEventListener('click', (event) => {
         const circle = event.target.closest('[data-poi-index]');
@@ -227,6 +239,14 @@ function updateNearestTrail() {
 
     const trail = index.trails.find((item) => item.slug === best.slug);
     const bearing = bearingDegrees(latitude, longitude, best.lat, best.lng);
+    state.nearestTrail = {
+        name: trail?.name || best.name || best.slug,
+        slug: best.slug,
+        mountain: trail?.mountain || null,
+        region: trail?.region || null,
+        distance: best.distance,
+        bearing,
+    };
     const start = trail?.start_point;
     const startDistance = Array.isArray(start) ? haversine(latitude, longitude, start[1], start[0]) : null;
 
@@ -308,6 +328,11 @@ function selectPoi(index) {
     });
     renderPoiDetail(item);
     drawMiniMap();
+    if (state.miniMap && state.position) {
+        const { latitude, longitude } = state.position.coords;
+        const bounds = L.latLngBounds([[latitude, longitude], [item.lat, item.lng]]).pad(0.25);
+        state.miniMap.fitBounds(bounds, { padding: [22, 22], maxZoom: 14 });
+    }
     document.querySelector('.find-card--map')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
@@ -320,6 +345,9 @@ function clearPoiSelection() {
     if (reset) reset.hidden = true;
     document.querySelectorAll('#find-pois [data-poi-index]').forEach((button) => button.classList.remove('is-selected'));
     drawMiniMap();
+    if (state.miniMap && state.position) {
+        state.miniMap.setView([state.position.coords.latitude, state.position.coords.longitude], 13);
+    }
 }
 
 function renderPoiDetail(item) {
@@ -358,98 +386,118 @@ function pointToSegment(lat, lng, a, b) {
     };
 }
 
+function initMiniMap() {
+    if (state.miniMap || !el.map) return false;
+    if (typeof L === 'undefined') {
+        el.map.innerHTML = '<p class="find-empty">Karta nije dostupna u ovom pregledaču.</p>';
+        return false;
+    }
+    el.map.innerHTML = '';
+    state.miniMap = L.map(el.map, {
+        zoomControl: false,
+        attributionControl: true,
+        scrollWheelZoom: false,
+        preferCanvas: false,
+    });
+    const providers = window.HAJKIC?.map?.providers || [];
+    const provider = providers.find((item) => item.id === 'topo') || providers[0];
+    if (provider) {
+        const tiles = L.tileLayer(provider.url, {
+            attribution: provider.attribution,
+            maxZoom: provider.max_zoom || 17,
+            subdomains: provider.subdomains || 'abc',
+        }).addTo(state.miniMap);
+        tiles.on('tileerror', () => {
+            state.miniTileError = true;
+            const note = $('#find-map-note');
+            if (note) note.hidden = false;
+        });
+        tiles.on('tileload', () => {
+            state.miniTileError = false;
+            const note = $('#find-map-note');
+            if (note && navigator.onLine) note.hidden = true;
+        });
+    }
+    L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 80 }).addTo(state.miniMap);
+    state.miniMap.setView([44.0, 20.8], 7);
+    window.setTimeout(() => state.miniMap?.invalidateSize({ pan: false }), 50);
+    return true;
+}
+
 function drawMiniMap() {
     if (!el.map || !state.position) return;
+    if (!initMiniMap() || !state.miniMap) return;
     const { latitude, longitude } = state.position.coords;
-    const span = 0.055; // roughly 6 km in each direction
-    const width = 420;
-    const height = 300;
-    const project = (lat, lng) => ({
-        x: 20 + ((lng - (longitude - span)) / (span * 2)) * (width - 40),
-        y: 20 + (((latitude + span) - lat) / (span * 2)) * (height - 40),
-    });
-    const inLocal = (lat, lng, margin = 1.08) =>
-        Math.abs(lat - latitude) <= span * margin && Math.abs(lng - longitude) <= span * margin;
 
-    const parts = [];
-    const grid = [];
-    for (let i = 0; i <= 5; i++) {
-        const x = 20 + (i / 5) * (width - 40);
-        const y = 20 + (i / 5) * (height - 40);
-        grid.push(`<line class="find-map__grid" x1="${x}" y1="20" x2="${x}" y2="${height - 20}"/>`);
-        grid.push(`<line class="find-map__grid" x1="20" y1="${y}" x2="${width - 20}" y2="${y}"/>`);
+    if (!state.miniMapReady) {
+        state.miniMap.setView([latitude, longitude], 13);
+        state.miniMapReady = true;
     }
 
+    // User position and accuracy.
+    if (!state.miniUser) {
+        state.miniUser = L.circleMarker([latitude, longitude], {
+            radius: 8, color: '#fff', weight: 3, fillColor: '#cf5c28', fillOpacity: 1,
+        }).addTo(state.miniMap);
+    } else {
+        state.miniUser.setLatLng([latitude, longitude]);
+    }
+    if (!state.miniAccuracy) {
+        state.miniAccuracy = L.circle([latitude, longitude], {
+            radius: 40, color: '#cf5c28', weight: 1, opacity: 0.3, fillColor: '#cf5c28', fillOpacity: 0.08,
+            interactive: false,
+        }).addTo(state.miniMap);
+    } else {
+        state.miniAccuracy.setLatLng([latitude, longitude]);
+        state.miniAccuracy.setRadius(state.position.coords.accuracy || 40);
+    }
+
+    // Local trail geometry.
+    if (!state.miniTrails) state.miniTrails = L.layerGroup().addTo(state.miniMap);
+    state.miniTrails.clearLayers();
+    const local = (lat, lng, span = 0.045) => Math.abs(lat - latitude) <= span && Math.abs(lng - longitude) <= span;
     if (state.overview?.features?.length) {
         for (const feature of state.overview.features) {
-            const lines = feature.geometry?.coordinates || [];
-            for (const line of lines) {
-                let path = [];
-                const flush = () => {
-                    if (path.length >= 2) {
-                        parts.push(`<path class="find-map__trail find-map__trail--other" d="${path.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}"/>`);
-                    }
-                    path = [];
-                };
-                for (const coordinate of line) {
-                    if (!inLocal(coordinate[1], coordinate[0])) {
-                        flush();
-                        continue;
-                    }
-                    path.push(project(coordinate[1], coordinate[0]));
+            for (const line of feature.geometry?.coordinates || []) {
+                const coordinates = line.filter((coord) => local(coord[1], coord[0]));
+                if (coordinates.length >= 2) {
+                    L.polyline(coordinates.map(([lng, lat]) => [lat, lng]), {
+                        color: '#286a48', weight: 2.5, opacity: 0.65, interactive: false,
+                    }).addTo(state.miniTrails);
                 }
-                flush();
             }
         }
     }
 
-    if (state.pois?.features?.length) {
-        const categories = new Map((state.poiIndex?.categories || []).map((item) => [item.key, item]));
-        for (const feature of state.pois.features) {
-            const [lng, lat] = feature.geometry?.coordinates || [];
-            if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inLocal(lat, lng)) continue;
-            const p = project(lat, lng);
-            const color = categories.get(feature.properties?.category)?.color || '#526050';
-            parts.push(`<circle class="find-map__poi" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${escapeHtml(color)}"/>`);
-        }
-    }
+    // Nearby toponyms.
+    if (!state.miniPois) state.miniPois = L.layerGroup().addTo(state.miniMap);
+    state.miniPois.clearLayers();
+    const categories = new Map((state.poiIndex?.categories || []).map((item) => [item.key, item]));
+    state.nearbyPois.forEach((item, index) => {
+        const color = categories.get(item.category)?.color || '#526050';
+        const marker = L.circleMarker([item.lat, item.lng], {
+            radius: 5.5, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 1,
+        }).addTo(state.miniPois);
+        marker.bindTooltip(escapeHtml(item.name || categories.get(item.category)?.label || 'Toponim'), {
+            className: 'hajkic-tooltip', direction: 'top', offset: [0, -6], opacity: 1,
+        });
+        marker.on('click', () => selectPoi(index));
+    });
 
-    const p = project(latitude, longitude);
+    // Selected toponym line and target.
+    if (state.miniSelected) state.miniSelected.remove();
+    if (state.miniSelectedLine) state.miniSelectedLine.remove();
+    state.miniSelected = null;
+    state.miniSelectedLine = null;
     const selected = state.selectedPoiIndex !== null ? state.nearbyPois[state.selectedPoiIndex] : null;
     if (selected) {
-        const target = project(selected.lat, selected.lng);
-        parts.push(`<line class="find-map__target-line" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${target.x.toFixed(1)}" y2="${target.y.toFixed(1)}"/>`);
-        parts.push(`<circle class="find-map__target" cx="${target.x.toFixed(1)}" cy="${target.y.toFixed(1)}" r="8"><title>${escapeHtml(selected.name || 'Toponim')}</title></circle>`);
+        state.miniSelectedLine = L.polyline([[latitude, longitude], [selected.lat, selected.lng]], {
+            color: '#cf5c28', weight: 1.5, opacity: 0.8, dashArray: '5 5', interactive: false,
+        }).addTo(state.miniMap);
+        state.miniSelected = L.circleMarker([selected.lat, selected.lng], {
+            radius: 9, color: '#cf5c28', weight: 2.5, fillColor: '#cf5c28', fillOpacity: 0.85,
+        }).addTo(state.miniMap);
     }
-
-    el.map.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Šematska karta okoline sa lokalnim stazama, vašom pozicijom i toponimima">
-            <rect width="${width}" height="${height}" fill="transparent"/>
-            <g>${grid.join('')}</g>
-            ${parts.join('')}
-            <circle class="find-map__user-ring" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13"/>
-            <circle class="find-map__user" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5"/>
-            <line class="find-map__north" x1="${width - 34}" y1="38" x2="${width - 34}" y2="14"/>
-            <text class="find-map__north-label" x="${width - 34}" y="11" text-anchor="middle">S</text>
-            <text class="find-map__scale" x="20" y="${height - 10}">≈ 5 km</text>
-        </svg>
-    `;
-
-    // Clickable toponym dots on the schematic map. Only dots that are also in
-    // the nearby list get an index, so the click can never select the wrong POI.
-    el.map.querySelectorAll('.find-map__poi').forEach((circle) => {
-        const cx = Number(circle.getAttribute('cx'));
-        const cy = Number(circle.getAttribute('cy'));
-        const match = state.nearbyPois.findIndex((item) => {
-            const projected = project(item.lat, item.lng);
-            return Math.abs(projected.x - cx) < 0.2 && Math.abs(projected.y - cy) < 0.2;
-        });
-        if (match >= 0) {
-            circle.dataset.poiIndex = String(match);
-            circle.setAttribute('role', 'button');
-            circle.setAttribute('tabindex', '0');
-        }
-    });
 }
 
 function updateCompass() {
@@ -521,14 +569,75 @@ async function requestCompass() {
 }
 
 async function copyCoordinates() {
-    if (!state.position) return;
+    if (!state.position) {
+        setStatus('Prvo uključite lokaciju.', true);
+        return;
+    }
     const c = state.position.coords;
     const text = `${formatCoordinate(c.latitude)}, ${formatCoordinate(c.longitude)}`;
+    const copied = await copyText(text);
+    setStatus(copied ? 'Koordinate su kopirane.' : 'Kopiranje nije uspelo.', !copied);
+}
+
+async function copyGssMessage() {
+    if (!state.position) {
+        setStatus('Prvo uključite lokaciju da biste napravili poruku za GSS.', true);
+        return;
+    }
+    const c = state.position.coords;
+    const trail = state.nearestTrail;
+    const poi = state.nearbyPois[0];
+    const lines = [
+        'HITNO — molim GSS / 112',
+        '',
+        `Lokacija: ${formatCoordinate(c.latitude)}, ${formatCoordinate(c.longitude)}`,
+        `DMS: ${toDms(c.latitude, 'N', 'S')} ${toDms(c.longitude, 'E', 'W')}`,
+        `Tačnost GPS-a: ${formatShortDistance(c.accuracy) || 'nije dostupna'}`,
+        c.altitude !== null && Number.isFinite(c.altitude) ? `Nadmorska visina: ${formatNumber(c.altitude, 0)} m` : 'Nadmorska visina: nije dostupna',
+        c.speed !== null && Number.isFinite(c.speed) ? `Brzina: ${formatNumber(c.speed * 3.6, 1)} km/h` : null,
+        c.heading !== null && Number.isFinite(c.heading) ? `Pravac: ${Math.round(c.heading)}°` : null,
+        trail ? `Najbliža staza: ${trail.name} (${formatShortDistance(trail.distance)} od rute)` : null,
+        trail?.mountain || trail?.region ? `Planina / region: ${[trail.mountain, trail.region].filter(Boolean).join(' · ')}` : null,
+        poi ? `Najbliži toponim: ${poi.name || 'toponim'} (${formatShortDistance(poi.distance)}, ${Math.round(poi.bearing)}°)` : null,
+        `Vreme: ${new Date().toLocaleString('sr-Latn-RS')}`,
+        '',
+        `Google Maps: https://www.google.com/maps?q=${c.latitude},${c.longitude}`,
+        `OpenStreetMap: https://www.openstreetmap.org/?mlat=${c.latitude}&mlon=${c.longitude}#map=15/${c.latitude}/${c.longitude}`,
+        '',
+        'GSS: 062 46 46 46 · Hitno: 112',
+    ].filter((line) => line !== null && line !== undefined);
+    const copied = await copyText(lines.join('\n'));
+    setStatus(copied ? 'Poruka za GSS je kopirana. Pošaljite je GSS-u ili pozovite 112.' : 'Kopiranje poruke nije uspelo.', !copied);
+}
+
+function toDms(value, positive, negative) {
+    const direction = value >= 0 ? positive : negative;
+    const absolute = Math.abs(value);
+    const degrees = Math.floor(absolute);
+    const minutesFloat = (absolute - degrees) * 60;
+    const minutes = Math.floor(minutesFloat);
+    const seconds = ((minutesFloat - minutes) * 60).toFixed(1);
+    return `${degrees}°${String(minutes).padStart(2, '0')}'${seconds}"${direction}`;
+}
+
+async function copyText(text) {
     try {
         await navigator.clipboard.writeText(text);
-        setStatus('Koordinate su kopirane.');
+        return true;
     } catch {
-        setStatus('Kopiranje nije uspelo.', true);
+        try {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            const ok = document.execCommand('copy');
+            area.remove();
+            return ok;
+        } catch {
+            return false;
+        }
     }
 }
 
@@ -539,9 +648,12 @@ function setStatus(message, isError = false) {
 }
 
 function updateOnlineState() {
-    if (!el.offlineState) return;
-    el.offlineState.textContent = navigator.onLine ? 'Mreža je dostupna.' : 'Nema mreže — koristi se lokalna kopija.';
-    el.offlineState.classList.toggle('is-offline', !navigator.onLine);
+    if (el.offlineState) {
+        el.offlineState.textContent = navigator.onLine ? 'Mreža je dostupna.' : 'Nema mreže — koristi se lokalna kopija.';
+        el.offlineState.classList.toggle('is-offline', !navigator.onLine);
+    }
+    const note = $('#find-map-note');
+    if (note) note.hidden = navigator.onLine;
 }
 
 async function cacheForOffline(manual = false) {
